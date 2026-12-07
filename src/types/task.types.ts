@@ -12,6 +12,7 @@ export interface Task {
 }
 
 export type CreateTaskInput = Omit<Task, "id" | "createdAt">;
+
 export type UpdateTaskInput = Partial<
-  Pick<Task, "title" | "description" | "status" | "priority">
+  Pick<Task, "title" | "description" | "priority" | "status">
 >;

@@ -28,7 +28,7 @@ const Header = ({ totalTasks, completedTasks, onAddTask }: HeaderProps) => {
 
         <button
           onClick={onAddTask}
-          className="flex  items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium bg-violet-600 hover:bg-violet-400 active:scale-95 transition-all"
+          className="flex items-center gap-1 rounded-lg px-4 py-2.5 text-sm font-medium bg-violet-600 hover:bg-violet-400 active:scale-95 transition-all"
         >
           <Plus size={18} />
           Add Task
