@@ -85,6 +85,8 @@ const Topbar = () => {
               <User size={16} /> Profile
             </button>
 
+            <span className="h-px w-full bg-elevated flex" />
+
             <button
               onClick={() => {
                 setMenu(null);
@@ -97,8 +99,6 @@ const Topbar = () => {
           </div>
         )}
       </div>
-
-      <div></div>
     </header>
   );
 };

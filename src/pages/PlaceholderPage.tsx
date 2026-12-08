@@ -2,6 +2,7 @@ import Avatar from "@/components/ui/Avatar";
 import { PriorityBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import { useToastStore } from "@/store/toastStore";
 import { useUiStore } from "@/store/uiStore";
 
 export function PlaceholderPage({ title }: { title: string }) {
@@ -10,6 +11,13 @@ export function PlaceholderPage({ title }: { title: string }) {
 
 export const DesignSystemPreview = () => {
   const { theme, toggleTheme } = useUiStore();
+
+  const push = useToastStore((s) => s.push);
+  const handleToast = () => {
+    push("Hello, Welcome to DevTask!");
+    push("Hello, Welcome to DevTask!", "error");
+    push("Hello, Welcome to DevTask!", "info");
+  };
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
@@ -27,6 +35,8 @@ export const DesignSystemPreview = () => {
           <PriorityBadge priority="low" />
 
           <Avatar name="Linn Khant" size="md" />
+
+          <Button onClick={handleToast}>Toast</Button>
         </Card>
       ))}
     </div>
