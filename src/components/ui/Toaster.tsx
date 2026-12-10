@@ -11,7 +11,7 @@ const Toaster = () => {
   const { toasts, dismiss } = useToastStore();
 
   return (
-    <div className="fixed right-4 top-4 z-[60] flex w-72 flex-col gap-2">
+    <div className="fixed right-4 top-16 z-[60] flex w-72 flex-col gap-2">
       {toasts.map((t) => (
         <button
           key={t.id}

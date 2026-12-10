@@ -3,9 +3,15 @@ import { cn } from "@/lib/cn";
 interface AvatarProps {
   name: string;
   color?: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
+
+const sizes = {
+  sm: "size-6 text-[10px]",
+  md: "size-9 text-xs",
+  lg: "size-12 text-base",
+};
 
 const Avatar = ({
   name,
@@ -22,10 +28,11 @@ const Avatar = ({
 
   return (
     <span
+      role="img"
       style={{ backgroundColor: color }}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white",
-        size === "sm" ? "size-6 text-[10px]" : "size-9 text-xs",
+        sizes[size],
         className,
       )}
     >

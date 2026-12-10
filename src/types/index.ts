@@ -34,7 +34,7 @@ export interface Task {
   category: string;
   assigneeIds: string[];
   dueDate?: string;
-  estimateHours?: string;
+  estimateHours?: number;
   attachments: Attachment[];
   comments: Comment[];
   createdAt: string;

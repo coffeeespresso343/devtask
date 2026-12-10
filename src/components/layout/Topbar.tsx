@@ -5,9 +5,10 @@ import { currentUser } from "@/lib/nav";
 import { useNavigate } from "react-router-dom";
 
 const Topbar = () => {
-  const searchRef = useRef<HTMLInputElement>(null);
-
   const [menu, setMenu] = useState<"profile" | "notifications" | null>(null);
+
+  const searchRef = useRef<HTMLInputElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
 
@@ -20,9 +21,26 @@ const Topbar = () => {
     };
 
     window.addEventListener("keydown", onKey);
-
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  useEffect(() => {
+    if (menu === null) return;
+
+    const onDown = (e: MouseEvent) => {
+      if (!profileRef.current?.contains(e.target as Node)) setMenu(null);
+    };
+
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
+
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
 
   const toggle = (m: "profile" | "notifications") =>
     setMenu((cur) => (cur === m ? null : m));
@@ -64,7 +82,7 @@ const Topbar = () => {
         )}
       </div>
 
-      <div className="relative">
+      <div ref={profileRef} className="relative">
         <button
           onClick={() => toggle("profile")}
           className="flex items-center gap-1"
@@ -84,8 +102,6 @@ const Topbar = () => {
             >
               <User size={16} /> Profile
             </button>
-
-            <span className="h-px w-full bg-elevated flex" />
 
             <button
               onClick={() => {

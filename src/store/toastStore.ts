@@ -10,13 +10,13 @@ export interface Toast {
 
 interface ToastState {
   toasts: Toast[];
-  push: (message: string, type?: ToastType) => void;
+  showToast: (message: string, type?: ToastType) => void;
   dismiss: (id: string) => void;
 }
 
 export const useToastStore = create<ToastState>((set, get) => ({
   toasts: [],
-  push: (message, type = "success") => {
+  showToast: (message, type = "success") => {
     const id = crypto.randomUUID();
     set((s) => ({ toasts: [...s.toasts, { id, message, type }] }));
     setTimeout(() => {

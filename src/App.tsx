@@ -3,6 +3,8 @@ import AppLayout from "./components/layout/AppLayout";
 import { DesignSystemPreview, PlaceholderPage } from "@/pages/PlaceholderPage";
 import ProjectsPage from "./pages/project/ProjectsPage";
 import DashboardPage from "./pages/DashboardPage";
+import ProjectDetailsPage from "./pages/project/ProjectDetailsPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
   return (
@@ -11,10 +13,7 @@ function App() {
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="projects" element={<ProjectsPage />} />
-          <Route
-            path="projects:/projectId"
-            element={<PlaceholderPage title="Project Details" />}
-          />
+          <Route path="projects/:projectId" element={<ProjectDetailsPage />} />
           <Route path="tasks" element={<PlaceholderPage title="My Tasks" />} />
           <Route
             path="calendar"
@@ -30,6 +29,7 @@ function App() {
           />
           <Route path="preview" element={<DesignSystemPreview />} />
         </Route>
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );
