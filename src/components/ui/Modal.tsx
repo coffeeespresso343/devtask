@@ -34,9 +34,9 @@ const Modal = ({ open, title, onClose, children }: ModalProps) => {
           <h2 className="font-bold text-lg">{title}</h2>
           <button
             onClick={onClose}
-            className="text-muted hover:bg-elevated rounded-full hover:text-fg active:scale-95"
+            className="text-muted hover:bg-elevated rounded-full p-2 hover:text-fg active:scale-95"
           >
-            <X size={17} />
+            <X size={16} />
           </button>
         </div>
         {children}

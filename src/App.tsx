@@ -5,6 +5,7 @@ import ProjectsPage from "./pages/project/ProjectsPage";
 import DashboardPage from "./pages/DashboardPage";
 import ProjectDetailsPage from "./pages/project/ProjectDetailsPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import MyTaskPage from "./pages/task/MyTaskPage";
 
 function App() {
   return (
@@ -14,7 +15,7 @@ function App() {
           <Route index element={<DashboardPage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/:projectId" element={<ProjectDetailsPage />} />
-          <Route path="tasks" element={<PlaceholderPage title="My Tasks" />} />
+          <Route path="tasks" element={<MyTaskPage />} />
           <Route
             path="calendar"
             element={<PlaceholderPage title="Calendar" />}

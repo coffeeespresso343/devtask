@@ -7,6 +7,11 @@ import {
   Settings,
 } from "lucide-react";
 
+{
+  /**
+  DO NOT CHANGE INDEX OF icon
+   */
+}
 export const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/projects", label: "Projects", icon: FolderKanban },

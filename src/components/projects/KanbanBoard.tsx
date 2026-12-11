@@ -59,7 +59,7 @@ const KanbanBoard = ({ tasks, onAdd, onOpen }: Props) => {
       onDragEnd={onDragEnd}
       onDragCancel={() => setActiveId(null)}
     >
-      <div className="flex snap-x gap-4 overflow-x-auto scrollbar-thin scrollbar-thumb-primary pb-2">
+      <div className="flex snap-x gap-4 overflow-x-auto scrollbar-thin scrollbar-thumb-primary pb-2 [mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] lg:[mask-image:none]">
         {COLUMNS.map((c) => (
           <KanbanColumn
             key={c.id}

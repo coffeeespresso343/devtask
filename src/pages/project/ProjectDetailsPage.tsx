@@ -4,6 +4,7 @@ import ListView from "@/components/projects/ListView";
 import ProjectHeader from "@/components/projects/ProjectHeader";
 import ProjectSettings from "@/components/projects/ProjectSettings";
 import TimelineView from "@/components/projects/TimelineView";
+import TaskDetailsHost from "@/components/tasks/TaskDetailsHost";
 import TaskForm, { type TaskFormValues } from "@/components/tasks/TaskForm";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Modal from "@/components/ui/Modal";
@@ -211,6 +212,8 @@ const ProjectDetailsPage = () => {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={handleConfirmDelete}
       />
+
+      <TaskDetailsHost />
     </>
   );
 };

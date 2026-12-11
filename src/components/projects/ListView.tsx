@@ -34,7 +34,7 @@ const ListView = ({ tasks, onOpen }: Props) => {
   return (
     <div
       className={cn(
-        "bg-card overflow-x-auto scrollbar-thin scrollbar-thumb-primary rounded-card border border-line",
+        "bg-card pb-4 overflow-x-auto scrollbar-thin scrollbar-thumb-primary rounded-card border border-line",
         "[mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] lg:[mask-image:none]",
       )}
     >
@@ -101,7 +101,7 @@ const ListView = ({ tasks, onOpen }: Props) => {
                       updateTask(t.id, {
                         status: e.target.value as TaskStatus,
                       });
-                      showToast("Task status updated");
+                      showToast(`Task status updated`);
                     }}
                     className={sel}
                   >
@@ -120,7 +120,7 @@ const ListView = ({ tasks, onOpen }: Props) => {
                       updateTask(t.id, {
                         priority: e.target.value as Priority,
                       });
-                      showToast("Task priority updated");
+                      showToast(`Task priority updated`);
                     }}
                     className={sel}
                   >
@@ -132,11 +132,17 @@ const ListView = ({ tasks, onOpen }: Props) => {
                   </select>
                 </td>
 
-                <td className="truncate px-4 py-3 text-muted">
+                <td
+                  onClick={() => onOpen(t.id)}
+                  className="truncate px-4 py-3 text-muted"
+                >
                   {assignees || "-"}
                 </td>
 
-                <td className="px-4 py-3 whitespace-nowrap text-muted">
+                <td
+                  onClick={() => onOpen(t.id)}
+                  className="px-4 py-3 whitespace-nowrap text-muted"
+                >
                   {t.dueDate ? formatDate(t.dueDate) : "-"}
                 </td>
               </tr>

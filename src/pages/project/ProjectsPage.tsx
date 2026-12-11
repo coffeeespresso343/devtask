@@ -1,3 +1,4 @@
+import PageTitle from "@/components/page/PageTitle";
 import ProjectCard from "@/components/projects/ProjectCard";
 import ProjectForm, {
   type ProjectFormValues,
@@ -9,22 +10,18 @@ import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
 import { ProjectGridSkeleton } from "@/components/ui/Skeleton";
 import { useLoading } from "@/hooks/useLoading";
-import { PROJECT_STATUS_OPTIONS } from "@/lib/constants";
+import {
+  FILTERED_PROJECT_STATUS_OPTIONS,
+  type ProjectStatusFilter,
+} from "@/lib/constants";
+import { navItems } from "@/lib/nav";
 import { fieldClass } from "@/lib/styles";
 import { useDataStore } from "@/store/dataStore";
 import { useToastStore } from "@/store/toastStore";
-import type { ProjectStatus } from "@/types";
 import { FolderX, Plus, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 
 type ModalState = { mode: "create" } | { mode: "edit"; id: string } | null;
-
-type ProjectStatusFilter = ProjectStatus | "all";
-
-const OPTIONS: { value: ProjectStatusFilter; label: string }[] = [
-  { value: "all", label: "All Statuses" },
-  ...PROJECT_STATUS_OPTIONS,
-];
 
 const ProjectsPage = () => {
   const { projects, tasks, addProject, updateProject, deleteProject } =
@@ -95,7 +92,7 @@ const ProjectsPage = () => {
     <>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between">
-          <h1 className="text-2xl font-extrabold">Projects</h1>
+          <PageTitle label="Projects" icon={navItems[1].icon} />
           <Button onClick={() => setModal({ mode: "create" })}>
             <Plus size={16} />
             New Project
@@ -114,7 +111,7 @@ const ProjectsPage = () => {
           <Select
             value={status}
             onChange={(e) => setStatus(e.target.value as ProjectStatusFilter)}
-            options={OPTIONS}
+            options={FILTERED_PROJECT_STATUS_OPTIONS}
             className="mt-0"
           />
         </div>

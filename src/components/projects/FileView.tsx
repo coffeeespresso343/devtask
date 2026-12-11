@@ -1,14 +1,11 @@
 import type { Task } from "@/types";
 import { FileText, FileX } from "lucide-react";
 import EmptyState from "../ui/EmptyState";
+import { calculateFileSize } from "@/utils/size";
 
 interface Props {
   tasks: Task[];
 }
-
-const calculateSize = (size: number): string => {
-  return `${(size / 1024).toFixed(1)} KB`;
-};
 
 const FileView = ({ tasks }: Props) => {
   const files = tasks.flatMap((t) =>
@@ -32,10 +29,10 @@ const FileView = ({ tasks }: Props) => {
           key={f.id}
           className="flex items-center gap-3 rounded-xl border border-line bg-card p-3 text-sm"
         >
-          <FileText className="text-primary" />
+          <FileText className="text-warning" />
           <span className="flex-1 truncate font-semibold">{f.name}</span>
           <span className="text-xs text-muted">
-            {f.task} . {calculateSize(f.size)}
+            {f.task} . {calculateFileSize(f.size)}
           </span>
         </li>
       ))}
