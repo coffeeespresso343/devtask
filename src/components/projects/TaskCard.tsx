@@ -3,7 +3,7 @@ import type { Task } from "@/types";
 import { useDraggable } from "@dnd-kit/core";
 import { memo } from "react";
 import { PriorityBadge } from "../ui/Badge";
-import { Calendar } from "lucide-react";
+import { Calendar, MoreHorizontal } from "lucide-react";
 import { formatDate } from "@/utils/date";
 import { getUser } from "@/data/seed";
 import Avatar from "../ui/Avatar";
@@ -16,11 +16,16 @@ export const TaskCard = memo(function TaskCard({ task, dragging }: Props) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-line p-3 transition hover:border-primary/50 hover:shadow-lg",
+        "rounded-xl border border-line  p-3 transition bg-card hover:border-primary/50 hover:shadow-lg",
         dragging && "rotate-2 border-primary shadow-glow",
+        "group hover:-translate-y-0.5",
       )}
     >
-      <p className="text-sm font-semibold">{task.title}</p>
+      <div className="flex items-start justify-between">
+        <p className="text-xs font-semibold">{task.title}</p>
+
+        <MoreHorizontal size={16} className="text-muted group-hover:text-fg" />
+      </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span className="rounded-md bg-primary/15 px-2.5 py-1 text-xs font-medium text-primary">
@@ -79,7 +84,7 @@ export const DraggableTaskCard = ({
       onClick={() => onOpen(task.id)}
       className={cn(
         "cursor-grab touch-manipulation active:cursor-grabbing",
-        isDragging && "opacity-30",
+        isDragging && "opacity-30 rotate-2",
       )}
     >
       <TaskCard task={task} />

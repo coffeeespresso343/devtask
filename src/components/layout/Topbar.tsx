@@ -1,14 +1,27 @@
-import { Bell, ChevronDown, Search, Settings, User } from "lucide-react";
+import { motion } from "framer-motion";
+import {
+  ArrowUpRightFromSquare,
+  Bell,
+  ChevronDown,
+  Search,
+  Settings,
+  User,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Avatar from "../ui/Avatar";
 import { currentUser } from "@/lib/nav";
 import { useNavigate } from "react-router-dom";
+import { useNotifications } from "@/hooks/useNotifications";
+import { cn } from "@/lib/cn";
 
 const Topbar = () => {
   const [menu, setMenu] = useState<"profile" | "notifications" | null>(null);
+  const { items, readIds, unreadCount, markRead, markAllRead } =
+    useNotifications();
 
   const searchRef = useRef<HTMLInputElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const notiRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
 
@@ -28,7 +41,11 @@ const Topbar = () => {
     if (menu === null) return;
 
     const onDown = (e: MouseEvent) => {
-      if (!profileRef.current?.contains(e.target as Node)) setMenu(null);
+      if (
+        !profileRef.current?.contains(e.target as Node) &&
+        !notiRef.current?.contains(e.target as Node)
+      )
+        setMenu(null);
     };
 
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
@@ -63,22 +80,77 @@ const Topbar = () => {
         </kbd>
       </div>
 
-      <div className="relative ml-auto">
+      <div ref={notiRef} className="relative ml-auto">
         <button
           onClick={() => toggle("notifications")}
           className="relative rounded-xl bg-elevated p-2.5 text-muted hover:text-fg active:scale-98 transition"
         >
           <Bell size={18} />
-          <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white">
-            3
-          </span>
+
+          {unreadCount > 0 && (
+            <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-danger text-[10px] font-bold text-white">
+              {unreadCount}
+            </span>
+          )}
         </button>
 
         {menu === "notifications" && (
-          <div className="absolute right-2 mt-2 w-72 rounded-card border border-line bg-card p-4 text-sm shadow-xl">
-            <p className="font-semibold">Notifications</p>
-            <p className="mt-2 text-muted">Wired to real data in later.</p>
-          </div>
+          <motion.div
+            initial={{ y: 0, opacity: "50%" }}
+            animate={{ y: "1%", opacity: "100%" }}
+            transition={{ type: "tween", duration: 0.2 }}
+            onClick={(e) => e.stopPropagation()}
+            className={cn(
+              "absolute right-2 overflow-y-auto scrollbar-none max-h-[calc(100vh-12rem)] mt-2 w-80 max-w-[calc(100vw-2rem)]",
+              "rounded-card border border-line bg-card p-3 text-sm shadow-xl",
+            )}
+          >
+            <div className="mb-2 flex items-center justify-between px-px">
+              <p className="font-semibold">Notifications</p>
+              {unreadCount > 0 && (
+                <button
+                  onClick={markAllRead}
+                  className="text-xs text-primary hover:underline"
+                >
+                  Mark all read
+                </button>
+              )}
+            </div>
+            {items.length === 0 ? (
+              <p className="px-1 py-4 text-center text-muted">
+                You're all caught up.
+              </p>
+            ) : (
+              <ul className="space-y-1">
+                {items.map((n) => (
+                  <li key={n.id}>
+                    <button
+                      onClick={() => {
+                        markRead(n.id);
+                        setMenu(null);
+                        navigate(`/projects/${n.projectId}?task=${n.taskId}`);
+                      }}
+                      className="group flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-xs hover:bg-elevated"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className={`size-1.5 shrink-0 rounded-full ${n.tone === "danger" ? "bg-danger" : "bg-warning"}`}
+                        />
+                        <span
+                          className={`${readIds.includes(n.id) ? "text-muted" : "text-xs font-semibold"}`}
+                        >
+                          {n.text}
+                        </span>
+                      </span>
+                      <span className="text-muted shrink-0 opacity-20 group-hover:opacity-100">
+                        <ArrowUpRightFromSquare size={12} />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </motion.div>
         )}
       </div>
 

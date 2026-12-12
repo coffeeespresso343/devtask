@@ -73,7 +73,7 @@ const KanbanBoard = ({ tasks, onAdd, onOpen }: Props) => {
       </div>
 
       <DragOverlay>
-        {active ? <TaskCard task={active} dragging /> : null}
+        {active ? <TaskCard task={active} dragging={true} /> : null}
       </DragOverlay>
     </DndContext>
   );

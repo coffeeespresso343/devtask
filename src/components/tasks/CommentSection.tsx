@@ -1,7 +1,7 @@
 import { getUser } from "@/data/seed";
 import { fieldClass } from "@/lib/styles";
 import type { Comment } from "@/types";
-import { MessageCircleCode, Send } from "lucide-react";
+import { MessageSquare, Send } from "lucide-react";
 import { useState } from "react";
 import Avatar from "../ui/Avatar";
 import { formatDistanceToNow, parseISO } from "date-fns";
@@ -24,11 +24,7 @@ const CommentSection = ({ comments, onAdd }: Props) => {
   return (
     <section className="space-y-3">
       <h3 className="flex gap-2 items-center text-sm font-bold">
-        <MessageCircleCode
-          size={14}
-          className="text-success"
-          strokeWidth={2.5}
-        />
+        <MessageSquare size={14} className="text-info" strokeWidth={2.5} />
         Comments ({comments.length})
       </h3>
       {comments.length === 0 && (
@@ -77,7 +73,7 @@ const CommentSection = ({ comments, onAdd }: Props) => {
           disabled={!body.trim()}
           className="bg-bg-2 h-10 mt-0 px-3 border border-line rounded-xl hover:bg-bg active:scale-97 focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <Send size={16} className="text-success" />
+          <Send size={16} className="text-info" />
         </button>
       </div>
     </section>

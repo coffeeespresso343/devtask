@@ -3,13 +3,22 @@ import Card from "../ui/Card";
 import { overviewByMonth, type OverviewRange } from "@/data/dashboard";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 
-const ProjectOverview = () => {
+const ProjectOverview = ({
+  live,
+}: {
+  live?: {
+    completed: number;
+    inProgress: number;
+    notStarted: number;
+  };
+}) => {
   const [range, setRange] = useState<OverviewRange>("This month");
-  const d = overviewByMonth[range] ?? {
+  const base = overviewByMonth[range] ?? {
     completed: 0,
     inProgress: 0,
     notStarted: 0,
   };
+  const d = range === "This month" && live ? live : base;
 
   const rows = [
     { label: "Completed", value: d.completed, color: "#8B5CF6" },

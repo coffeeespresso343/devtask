@@ -1,7 +1,7 @@
 import { activities, type Activity } from "@/data/dashboard";
 import Card from "../ui/Card";
 import {
-  CheckCircle2,
+  CheckCircle,
   MessageSquare,
   Pencil,
   type LucideIcon,
@@ -9,7 +9,7 @@ import {
 import Avatar from "../ui/Avatar";
 
 const icon: Record<Activity["action"], LucideIcon> = {
-  completed: CheckCircle2,
+  completed: CheckCircle,
   updated: Pencil,
   commented: MessageSquare,
 };

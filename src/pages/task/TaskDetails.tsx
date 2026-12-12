@@ -2,7 +2,7 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import type { Task } from "@/types";
 import { motion } from "framer-motion";
 import { FileText, Paperclip, Pencil, Trash2, Users2, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TaskEditForm, { type Values } from "./TaskEditForm";
 import { useToastStore } from "@/store/toastStore";
 import DetailsList from "@/components/tasks/DetailsList";
@@ -21,14 +21,25 @@ interface Props {
 }
 
 const TaskDetails = ({ task, onClose }: Props) => {
-  const { updateTask } = useDataStore();
+  const { updateTask, deleteTask } = useDataStore();
   const [confirm, setConfirm] = useState(false);
   const [editing, setEditing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const showToast = useToastStore((s) => s.showToast);
 
-  const removeTask = () => {};
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && !confirm && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, confirm]);
+
+  const removeTask = () => {
+    deleteTask(task.id);
+    showToast("Task deleted", "info");
+    onClose();
+  };
 
   const handleSave = (v: Values) => {
     updateTask(task.id, {
@@ -88,7 +99,7 @@ const TaskDetails = ({ task, onClose }: Props) => {
         animate={{ x: 0 }}
         transition={{ type: "tween", duration: 0.2 }}
         onClick={(e) => e.stopPropagation()}
-        className="h-full w-full max-w-lg border-l-2 border-line flex flex-col bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] overflow-y-auto "
+        className="h-full w-full max-w-lg border-l-2 border-line flex flex-col bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] overflow-y-auto scrollbar-thin scrollbar-thumb-primary"
       >
         <div className="mb-4 border-b border-line pb-4 flex items-start justify-between gap-3">
           {editing ? (
