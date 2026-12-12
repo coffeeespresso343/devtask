@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useCountUp } from "@/hooks/useCountUp";
 
 const icons: Record<string, LucideIcon> = {
   completed: CheckCircle2,
@@ -29,6 +30,8 @@ const StatCard = memo(function StatCard({ stat }: { stat: Stat }) {
   const Icon = icons[stat.id] ?? CheckCircle2;
   const hex = color[stat.tone];
   const sign = stat.change > 0 ? "+" : "";
+  const countValue = useCountUp(stat.value, { duration: 1500 });
+  const countChange = useCountUp(stat.change, { duration: 1500 });
 
   return (
     <motion.article
@@ -49,7 +52,7 @@ const StatCard = memo(function StatCard({ stat }: { stat: Stat }) {
 
       <div className="mt-3 flex items-end justify-between">
         <div>
-          <p className="text-3xl font-extrabold">{stat.value}</p>
+          <p className="text-3xl font-extrabold tabular-nums">{countValue}</p>
           <p
             className={cn(
               "text-xs font-semibold",
@@ -61,7 +64,7 @@ const StatCard = memo(function StatCard({ stat }: { stat: Stat }) {
             )}
           >
             {sign}
-            {stat.change}%
+            {countChange}%
           </p>
         </div>
         <div className="h-12 w-24">

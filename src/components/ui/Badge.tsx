@@ -59,7 +59,7 @@ const statMap: Record<TaskStatus, StatusConfig> = {
   },
   "in-progress": {
     icon: Loader,
-    color: "text-warning",
+    color: "text-secondary",
   },
   done: {
     icon: CircleCheckBig,

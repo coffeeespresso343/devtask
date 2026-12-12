@@ -4,6 +4,12 @@ export const users: User[] = [
   { id: "u1", name: "Linn Khant", role: "Developer", avatarColor: "#8B5CF6" },
   { id: "u2", name: "Aye Aye", role: "Designer", avatarColor: "#3B82F6" },
   { id: "u3", name: "Linn Mratt", role: "Developer", avatarColor: "#10B981" },
+  {
+    id: "u4",
+    name: "John Doe",
+    role: "System Designer",
+    avatarColor: "#3B82F6",
+  },
 ];
 
 export const getUser = (id: string): User | undefined =>
