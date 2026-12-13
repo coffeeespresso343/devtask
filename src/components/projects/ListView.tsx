@@ -1,12 +1,17 @@
 import { getUser } from "@/data/seed";
 import { cn } from "@/lib/cn";
-import { COLUMNS, PRIORITY_OPTIONS } from "@/lib/constants";
+import {
+  COLUMNS,
+  PRIORITY_OPTIONS,
+  TASK_STATUS_OPTIONS,
+} from "@/lib/constants";
 import { useDataStore } from "@/store/dataStore";
 import { useToastStore } from "@/store/toastStore";
 import type { Priority, Task, TaskStatus } from "@/types";
 import { formatDate } from "@/utils/date";
 import EmptyState from "../ui/EmptyState";
 import { ListX } from "lucide-react";
+import { PriorityBadge } from "../ui/Badge";
 
 interface Props {
   tasks: Task[];
@@ -22,6 +27,44 @@ const ListView = ({ tasks, onOpen }: Props) => {
   const updateTask = useDataStore((s) => s.updateTask);
   const showToast = useToastStore((s) => s.showToast);
 
+  const statusSelect = (t: Task) => (
+    <select
+      value={t.status}
+      onChange={(e) =>
+        updateTask(t.id, { status: e.target.value as TaskStatus })
+      }
+      className={sel}
+    >
+      {TASK_STATUS_OPTIONS.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  );
+
+  const prioritySelect = (t: Task) => (
+    <select
+      value={t.priority}
+      onChange={(e) =>
+        updateTask(t.id, { priority: e.target.value as Priority })
+      }
+      className={sel}
+    >
+      {PRIORITY_OPTIONS.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  );
+
+  const assignees = (t: Task) =>
+    t.assigneeIds
+      .map((id) => getUser(id)?.name.split(" ")[0])
+      .filter(Boolean)
+      .join(", ") || "-";
+
   if (tasks.length === 0)
     return (
       <EmptyState
@@ -32,125 +75,153 @@ const ListView = ({ tasks, onOpen }: Props) => {
     );
 
   return (
-    <div
-      className={cn(
-        "bg-card pb-4 overflow-x-auto scrollbar-thin scrollbar-thumb-primary rounded-card border border-line",
-        "[mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] lg:[mask-image:none]",
-      )}
-    >
-      <table className="w-full min-w-160 table-fixed text-left text-sm">
-        <colgroup>
-          <col className="w-12" />
-          <col className="w-50" />
-          <col className="w-40" />
-          <col className="w-32" />
-          <col className="w-50" />
-          <col className="w-32" />
-        </colgroup>
-
-        <thead className="text-xs border-b border-line tracking-wide text-muted bg-elevated">
-          <tr className="divide-x divide-line">
-            {TASK_HEADERS.map((h) => (
-              <th
-                key={h}
-                scope="col"
-                className="whitespace-nowrap px-4 py-3.5 font-semibold"
+    <>
+      <ul className="space-y-3 md:hidden">
+        {tasks.map((t) => (
+          <li
+            key={t.id}
+            className="rounded-card border border-line bg-card p-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <button
+                onClick={() => onOpen(t.id)}
+                className="min-w-0 break-words text-left text-sm font-semibold hover:text-primary"
               >
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
+                {t.title}
+              </button>
+              <PriorityBadge priority={t.priority} />
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              {assignees(t)}{" "}
+              {t.dueDate ? ` . Due ${formatDate(t.dueDate)}` : ""}
+            </p>
+            <div className="mt-3 flex gap-2">
+              {statusSelect(t)}
+              {prioritySelect(t)}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div
+        className={cn(
+          "bg-card pb-4 overflow-x-auto scrollbar-thin scrollbar-thumb-primary rounded-card border border-line",
+          "hidden md:block",
+        )}
+      >
+        <table className="w-full min-w-160 table-fixed text-left text-sm">
+          <colgroup>
+            <col className="w-12" />
+            <col className="w-50" />
+            <col className="w-40" />
+            <col className="w-32" />
+            <col className="w-50" />
+            <col className="w-32" />
+          </colgroup>
 
-        <tbody className="divide-y divide-line">
-          {tasks.map((t, i) => {
-            // const assignees = t.assigneeIds
-            //   .map((id) => getUser(id)?.name.split(" "))
-            //   .filter(Boolean)
-            //   .join(", ");
+          <thead className="text-xs border-b border-line tracking-wide text-muted bg-elevated">
+            <tr className="divide-x divide-line">
+              {TASK_HEADERS.map((h) => (
+                <th
+                  key={h}
+                  scope="col"
+                  className="whitespace-nowrap px-4 py-3.5 font-semibold"
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
 
-            const assignees = t.assigneeIds
-              .map((id) => getUser(id)?.name)
-              .filter(Boolean)
-              .join(", ");
+          <tbody className="divide-y divide-line">
+            {tasks.map((t, i) => {
+              // const assignees = t.assigneeIds
+              //   .map((id) => getUser(id)?.name.split(" "))
+              //   .filter(Boolean)
+              //   .join(", ");
 
-            return (
-              <tr
-                key={t.id}
-                className={`divide-x divide-line transition-colors hover:bg-primary/8 ${
-                  i % 2 === 0 && "bg-elevated/40"
-                }`}
-              >
-                <td className="px-2 py-3 text-muted text-center text-xs font-semibold">
-                  {i + 1}
-                </td>
+              const assignees = t.assigneeIds
+                .map((id) => getUser(id)?.name)
+                .filter(Boolean)
+                .join(", ");
 
-                <td className="px-4 py-3">
-                  <button
+              return (
+                <tr
+                  key={t.id}
+                  className={`divide-x divide-line transition-colors hover:bg-primary/8 ${
+                    i % 2 === 0 && "bg-elevated/40"
+                  }`}
+                >
+                  <td className="px-2 py-3 text-muted text-center text-xs font-semibold">
+                    {i + 1}
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => onOpen(t.id)}
+                      className="block w-full truncate font-semibold text-left cursor-pointer hover:text-primary "
+                    >
+                      {t.title}
+                    </button>
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <select
+                      value={t.status}
+                      onChange={(e) => {
+                        updateTask(t.id, {
+                          status: e.target.value as TaskStatus,
+                        });
+                        showToast(`Task status updated`);
+                      }}
+                      className={sel}
+                    >
+                      {COLUMNS.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.title}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <select
+                      value={t.priority}
+                      onChange={(e) => {
+                        updateTask(t.id, {
+                          priority: e.target.value as Priority,
+                        });
+                        showToast(`Task priority updated`);
+                      }}
+                      className={sel}
+                    >
+                      {PRIORITY_OPTIONS.map((p) => (
+                        <option key={p.value} value={p.value}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+
+                  <td
                     onClick={() => onOpen(t.id)}
-                    className="block w-full truncate font-semibold text-left cursor-pointer hover:text-primary "
+                    className="truncate px-4 py-3 text-muted"
                   >
-                    {t.title}
-                  </button>
-                </td>
+                    {assignees || "-"}
+                  </td>
 
-                <td className="px-4 py-3">
-                  <select
-                    value={t.status}
-                    onChange={(e) => {
-                      updateTask(t.id, {
-                        status: e.target.value as TaskStatus,
-                      });
-                      showToast(`Task status updated`);
-                    }}
-                    className={sel}
+                  <td
+                    onClick={() => onOpen(t.id)}
+                    className="px-4 py-3 whitespace-nowrap text-muted"
                   >
-                    {COLUMNS.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.title}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-
-                <td className="px-4 py-3">
-                  <select
-                    value={t.priority}
-                    onChange={(e) => {
-                      updateTask(t.id, {
-                        priority: e.target.value as Priority,
-                      });
-                      showToast(`Task priority updated`);
-                    }}
-                    className={sel}
-                  >
-                    {PRIORITY_OPTIONS.map((p) => (
-                      <option key={p.value} value={p.value}>
-                        {p.label}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-
-                <td
-                  onClick={() => onOpen(t.id)}
-                  className="truncate px-4 py-3 text-muted"
-                >
-                  {assignees || "-"}
-                </td>
-
-                <td
-                  onClick={() => onOpen(t.id)}
-                  className="px-4 py-3 whitespace-nowrap text-muted"
-                >
-                  {t.dueDate ? formatDate(t.dueDate) : "-"}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                    {t.dueDate ? formatDate(t.dueDate) : "-"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 };
 

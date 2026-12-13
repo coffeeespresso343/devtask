@@ -71,7 +71,7 @@ const CommentSection = ({ comments, onAdd }: Props) => {
         <button
           onClick={submit}
           disabled={!body.trim()}
-          className="bg-bg-2 h-10 mt-0 px-3 border border-line rounded-xl hover:bg-bg active:scale-97 focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
+          className="bg-bg-2 min-w-11 h-10 mt-0 px-3 border border-line rounded-xl hover:bg-bg active:scale-97 focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Send size={16} className="text-info" />
         </button>

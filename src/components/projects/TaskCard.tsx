@@ -22,7 +22,7 @@ export const TaskCard = memo(function TaskCard({ task, dragging }: Props) {
       )}
     >
       <div className="flex items-start justify-between">
-        <p className="text-xs font-semibold">{task.title}</p>
+        <p className="text-sm font-semibold">{task.title}</p>
 
         <MoreHorizontal size={16} className="text-muted group-hover:text-fg" />
       </div>
@@ -83,7 +83,7 @@ export const DraggableTaskCard = ({
       {...listeners}
       onClick={() => onOpen(task.id)}
       className={cn(
-        "cursor-grab touch-manipulation active:cursor-grabbing",
+        "cursor-grab select-none [-webkit-touch-callout:none] touch-manipulation active:cursor-grabbing",
         isDragging && "opacity-30 rotate-2",
       )}
     >

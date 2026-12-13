@@ -63,7 +63,7 @@ const Topbar = () => {
     setMenu((cur) => (cur === m ? null : m));
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-bg/80 backdrop-blur px-4 py-3 lg:px-8">
+    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-bg/80 backdrop-blur px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:px-8">
       <div className="relative max-w-md flex-1">
         <Search
           size={16}
@@ -80,7 +80,7 @@ const Topbar = () => {
         </kbd>
       </div>
 
-      <div ref={notiRef} className="relative ml-auto">
+      <div ref={notiRef} className="ml-auto sm:relative">
         <button
           onClick={() => toggle("notifications")}
           className="relative rounded-xl bg-elevated p-2.5 text-muted hover:text-fg active:scale-98 transition"
@@ -101,8 +101,8 @@ const Topbar = () => {
             transition={{ type: "tween", duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "absolute right-2 overflow-y-auto scrollbar-none max-h-[calc(100vh-12rem)] mt-2 w-80 max-w-[calc(100vw-2rem)]",
-              "rounded-card border border-line bg-card p-3 text-sm shadow-xl",
+              "absolute inset-x-0 top-full mt-2 overflow-y-auto scrollbar-none max-h-[calc(100vh-12rem)] max-w-[calc(100vw-2rem)]",
+              "rounded-card border border-line bg-card p-3 text-sm shadow-xl sm:inset-x-auto sm:right-0 sm:w-80",
             )}
           >
             <div className="mb-2 flex items-center justify-between px-px">
@@ -130,7 +130,7 @@ const Topbar = () => {
                         setMenu(null);
                         navigate(`/projects/${n.projectId}?task=${n.taskId}`);
                       }}
-                      className="group flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-xs hover:bg-elevated"
+                      className="group flex w-full text-left items-start justify-between gap-2 rounded-lg px-2 py-2 text-xs hover:bg-elevated"
                     >
                       <span className="flex items-center gap-2">
                         <span

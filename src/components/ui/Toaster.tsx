@@ -11,13 +11,13 @@ const Toaster = () => {
   const { toasts, dismiss } = useToastStore();
 
   return (
-    <div className="fixed right-4 top-16 z-[60] flex w-72 flex-col gap-2">
+    <div className="pointer-events-none fixed inset-x-4 right-4 top-[calc(0.75rem+env(safe-area-inset-top))] z-[60] flex flex-col gap-2 sm:left-auto sm:right-4 sm:w-80">
       {toasts.map((t) => (
         <button
           key={t.id}
           onClick={() => dismiss(t.id)}
           className={cn(
-            "rounded-xl border bg-elevated px-4 py-3 text-left text-sm shadow-lg",
+            "pointer-events-auto rounded-xl border bg-elevated px-4 py-3 text-left text-sm shadow-lg",
             tones[t.type],
           )}
         >

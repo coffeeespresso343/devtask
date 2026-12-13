@@ -36,7 +36,7 @@ const KanbanColumn = ({ id, title, tasks, onAdd, onOpen }: Props) => {
         <button
           type="button"
           onClick={() => onAdd(id)}
-          className="rounded-lg p-1.5 text-muted hover:bg-elevated hover:text-fg"
+          className="rounded-lg p-2.5 lg:p-1.5 text-muted bg-elevated/70 hover:bg-elevated hover:text-fg"
         >
           <Plus size={16} />
         </button>

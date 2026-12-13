@@ -1,12 +1,14 @@
 import { cn } from "@/lib/cn";
-import { currentUser, navItems } from "@/lib/nav";
+import { navItems } from "@/lib/nav";
 import { useUiStore } from "@/store/uiStore";
 import { CodeXml, Moon, Sun } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import Avatar from "../ui/Avatar";
+import { useSettingsStore } from "@/store/settingsStore";
 
 const Sidebar = () => {
   const { theme, toggleTheme } = useUiStore();
+  const { name, role } = useSettingsStore();
 
   return (
     <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-line bg-sidebar p-4">
@@ -46,10 +48,10 @@ const Sidebar = () => {
       </button>
 
       <div className="flex items-center gap-4 border-t border-line px-2 pt-4">
-        <Avatar name={currentUser.name} color={currentUser.color} />
+        <Avatar name={name} color="#8B5CF6" />
         <div className="leading-tight">
-          <p className="text-sm font-semibold">{currentUser.name}</p>
-          <p className="text-xs text-muted">{currentUser.role}</p>
+          <p className="text-sm font-semibold">{name}</p>
+          <p className="text-xs text-muted">{role}</p>
         </div>
       </div>
     </aside>

@@ -31,7 +31,7 @@ const UserChart = () => {
     <ChartCard header="person">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={byUser}>
-          <CartesianGrid stroke="rgba(148,163,184,0.12)" vertical={false} />
+          <CartesianGrid stroke="var(--border)" vertical={false} />
           <XAxis dataKey="name" tick={tick} axisLine={false} tickLine={false} />
           <YAxis
             allowDecimals={false}

@@ -31,7 +31,7 @@ const ProjectCard = ({
       <div className="flex items-start justify-between gap-2">
         <Link
           to={`/projects/${project.id}`}
-          className="text-lg font-bold underline underline-offset-2 hover:text-primary"
+          className="text-lg font-bold hover:text-primary"
         >
           {project.name}
         </Link>
@@ -89,7 +89,7 @@ const ProjectCard = ({
             type="button"
             onClick={onEdit}
             title="Edit Project"
-            className="ml-2 rounded-lg p-1.5 hover:bg-elevated hover:text-fg transition active:scale-95"
+            className="ml-2 rounded-lg p-2.5 sm:p-1.5 hover:bg-elevated hover:text-fg transition active:scale-95"
           >
             <Pencil size={14} />
           </button>
@@ -98,14 +98,14 @@ const ProjectCard = ({
             type="button"
             onClick={onDelete}
             title="Delete Project"
-            className="rounded-lg p-1.5 hover:bg-danger/15 hover:text-danger transition active:scale-95"
+            className="rounded-lg p-2.5 sm:p-1.5 hover:bg-danger/15 hover:text-danger transition active:scale-95"
           >
             <Trash2 size={14} />
           </button>
 
           <Link
             to={`/projects/${project.id}`}
-            className="rounded-lg p-1.5 hover:bg-elevated hover:text-fg transition active:scale-95"
+            className="rounded-lg p-2.5 sm:p-1.5 hover:bg-elevated hover:text-fg transition active:scale-95"
           >
             <MoreHorizontal size={14} />
           </Link>

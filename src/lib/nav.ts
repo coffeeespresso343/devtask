@@ -4,7 +4,7 @@ import {
   CheckSquare,
   FolderKanban,
   LayoutDashboard,
-  Settings,
+  Settings2,
 } from "lucide-react";
 
 {
@@ -18,7 +18,7 @@ export const navItems = [
   { to: "/tasks", label: "My Tasks", icon: CheckSquare },
   { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
-  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/settings", label: "Settings", icon: Settings2 },
 ];
 
 export const currentUser = {

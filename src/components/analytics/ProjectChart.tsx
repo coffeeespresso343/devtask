@@ -38,7 +38,7 @@ const ProjectChart = () => {
     <ChartCard header="progress">
       <ResponsiveContainer width="100%" height="100%" className={"relative"}>
         <BarChart data={byProject} layout="vertical">
-          <CartesianGrid stroke="rgba(148,163,184,0.12)" vertical={false} />
+          <CartesianGrid stroke="var(--border)" vertical={false} />
           <XAxis
             type="number"
             allowDecimals={false}

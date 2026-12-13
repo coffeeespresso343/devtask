@@ -79,7 +79,7 @@ const CalendarPage = () => {
           >
             <ChevronLeft size={18} />
           </button>
-          <span className="w-32 text-center font-semibold text-sm">
+          <span className="w-28 sm:w-32 text-center font-semibold text-sm">
             {format(month, "MMMM yyyy")}
           </span>
           <button

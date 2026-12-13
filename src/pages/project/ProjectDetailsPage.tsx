@@ -118,12 +118,12 @@ const ProjectDetailsPage = () => {
           onDelete={() => setConfirmDelete(true)}
         />
 
-        <div className="-mt-2 pb-2 grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-2 border-b border-line lg:border-none lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="-mt-2 sm:w-auto pb-2 grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-2 border-b border-line lg:border-none lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           {/* Tabs */}
           <div
             role="tablist"
             aria-label="Project sections"
-            className="flex max-w-full gap-2 overflow-x-auto rounded-xl border border-line bg-fg/4 p-1 scrollbar-none [mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] lg:[mask-image:none]"
+            className="flex gap-2 overflow-x-auto rounded-xl border border-line bg-fg/4 p-1 scrollbar-none [mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] lg:[mask-image:none]"
           >
             {tabs.map((t) => (
               <button

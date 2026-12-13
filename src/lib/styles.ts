@@ -1,15 +1,16 @@
 export const fieldClass =
   "mt-1 min-h-10 w-full rounded-xl border border-line bg-bg-2 px-3 text-sm text-fg focus:border-primary";
 
-export const tick = { fill: "#94A3B8", fontSize: 12 };
+export const tick = { fill: "var(--text-2)", fontSize: 12 };
 
 export const tooltip = {
   contentStyle: {
-    background: "#222943",
-    border: "1px solid rgba(148,163,184,0.2)",
+    background: "var(--elevated)",
+    border: "1px solid var(--border)",
     borderRadius: 12,
-    color: "#F8FAFC",
+    color: "var(--text)",
     fontSize: 14,
   },
+  // itemStyle: { color: "var(--text)" },
   cursor: { fill: "rgba(139,92,246,0.08)" },
 };

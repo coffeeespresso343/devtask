@@ -15,13 +15,7 @@ export function PlaceholderPage({ title }: { title: string }) {
 
 export const DesignSystemPreview = () => {
   const { theme, toggleTheme } = useUiStore();
-
-  const push = useToastStore((s) => s.push);
-  const handleToast = () => {
-    push("Hello, Welcome to DevTask!");
-    push("Hello, Welcome to DevTask!", "error");
-    push("Hello, Welcome to DevTask!", "info");
-  };
+  const showToast = useToastStore((s) => s.showToast);
 
   const [modal, setModal] = useState<boolean | null>(null);
   const [dialog, setDialog] = useState<boolean>(false);
@@ -37,6 +31,7 @@ export const DesignSystemPreview = () => {
             Theme: {theme}
           </Button>
           <Button variant="danger">Danger</Button>
+          <Button onClick={() => showToast("Toast test")}>Toast</Button>
 
           <PriorityBadge priority="high" />
           <PriorityBadge priority="medium" />
@@ -47,7 +42,6 @@ export const DesignSystemPreview = () => {
           <Avatar name="Linn Khant" size="md" />
           <Avatar name="Linn Khant" size="lg" />
 
-          <Button onClick={handleToast}>Toast</Button>
           <Input placeholder="Test..." />
 
           <Button onClick={() => setModal(true)}>Modal</Button>

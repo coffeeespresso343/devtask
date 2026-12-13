@@ -22,15 +22,16 @@ const Modal = ({ open, title, onClose, children }: ModalProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:p-4  sm:items-center"
       onClick={onClose}
     >
       <div
         role="dialog"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-card border border-line bg-card p-6"
+        className="w-full max-h-[90vh] max-w-md overflow-y-auto scrollbar-thin rounded-t-3xl border border-line bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-card sm:p-6"
       >
-        <div className="flex mb-2 border-b border-line pb-4 items-center justify-between">
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line sm:hidden" />
+        <div className="flex mb-4 border-b border-line pb-4 items-center justify-between">
           <h2 className="font-bold text-lg">{title}</h2>
           <button
             onClick={onClose}

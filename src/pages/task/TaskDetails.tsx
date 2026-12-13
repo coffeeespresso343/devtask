@@ -111,20 +111,20 @@ const TaskDetails = ({ task, onClose }: Props) => {
             {!editing && (
               <button
                 onClick={() => setEditing(true)}
-                className="rounded-lg p-2 text-muted bg-elevated/40 hover:text-fg hover:bg-elevated"
+                className="rounded-lg p-2.5 text-muted bg-elevated/40 hover:text-fg hover:bg-elevated"
               >
                 <Pencil size={16} />
               </button>
             )}
             <button
               onClick={() => setConfirm(true)}
-              className="rounded-lg p-2 bg-danger/10 text-danger/90 hover:bg-danger/15 hover:text-danger"
+              className="rounded-lg p-2.5 bg-danger/10 text-danger/90 hover:bg-danger/15 hover:text-danger"
             >
               <Trash2 size={16} />
             </button>
             <button
               onClick={onClose}
-              className="rounded-lg p-2 text-muted hover:text-fg hover:bg-elevated"
+              className="rounded-lg p-2.5 text-muted hover:text-fg hover:bg-elevated"
             >
               <X size={16} />
             </button>
