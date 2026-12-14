@@ -12,6 +12,7 @@ import { formatDate } from "@/utils/date";
 import EmptyState from "../ui/EmptyState";
 import { ListX } from "lucide-react";
 import { PriorityBadge } from "../ui/Badge";
+import Avatar from "../ui/Avatar";
 
 interface Props {
   tasks: Task[];
@@ -59,12 +60,6 @@ const ListView = ({ tasks, onOpen }: Props) => {
     </select>
   );
 
-  const assignees = (t: Task) =>
-    t.assigneeIds
-      .map((id) => getUser(id)?.name.split(" ")[0])
-      .filter(Boolean)
-      .join(", ") || "-";
-
   if (tasks.length === 0)
     return (
       <EmptyState
@@ -76,32 +71,66 @@ const ListView = ({ tasks, onOpen }: Props) => {
 
   return (
     <>
-      <ul className="space-y-3 md:hidden">
+      <div className="space-y-3 md:hidden">
         {tasks.map((t) => (
-          <li
+          <div
             key={t.id}
             className="rounded-card border border-line bg-card p-4"
           >
-            <div className="flex items-start justify-between gap-3">
-              <button
-                onClick={() => onOpen(t.id)}
-                className="min-w-0 break-words text-left text-sm font-semibold hover:text-primary"
-              >
-                {t.title}
-              </button>
-              <PriorityBadge priority={t.priority} />
+            <div className="relative">
+              <div className="flex items-start justify-between gap-3">
+                {onOpen ? (
+                  <button
+                    onClick={() => onOpen(t.id)}
+                    className={cn(
+                      "min-w-0 break-words text-left text-sm font-semibold hover:text-primary",
+                      "after:absolute after:inset-0 after:content['']",
+                    )}
+                  >
+                    {t.title}
+                  </button>
+                ) : (
+                  <p className="text-sm font-semibold">{t.title}</p>
+                )}
+
+                <PriorityBadge priority={t.priority} />
+              </div>
+
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <div className="flex -space-x-1.5">
+                  {t.assigneeIds.slice(0, 3).map((id) => {
+                    const u = getUser(id);
+
+                    return u ? (
+                      <Avatar
+                        key={u.id}
+                        name={u.name}
+                        color={u.avatarColor}
+                        size="sm"
+                        className="ring-2 ring-card"
+                      />
+                    ) : null;
+                  })}
+                  {t.assigneeIds.length > 3 && (
+                    <span className="flex size-6 items-center justify-center rounded-full bg-elevated text-[10px] font-bold ring-2 ring-elevated">
+                      +{t.assigneeIds.length - 3}
+                    </span>
+                  )}
+                </div>
+                <span className="text-xs text-muted">
+                  {t.dueDate ? `Due ${formatDate(t.dueDate)}` : ""}
+                </span>
+              </div>
             </div>
-            <p className="mt-1 text-xs text-muted">
-              {assignees(t)}{" "}
-              {t.dueDate ? ` . Due ${formatDate(t.dueDate)}` : ""}
-            </p>
+
             <div className="mt-3 flex gap-2">
               {statusSelect(t)}
               {prioritySelect(t)}
             </div>
-          </li>
+          </div>
         ))}
-      </ul>
+      </div>
+
       <div
         className={cn(
           "bg-card pb-4 overflow-x-auto scrollbar-thin scrollbar-thumb-primary rounded-card border border-line",

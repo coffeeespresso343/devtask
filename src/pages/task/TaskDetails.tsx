@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { useDataStore } from "@/store/dataStore";
 import { calculateFileSize } from "@/utils/size";
 import CommentSection from "@/components/tasks/CommentSection";
+import { useDialogA11y } from "@/hooks/useDialogA11y";
 
 interface Props {
   task: Task;
@@ -25,6 +26,7 @@ const TaskDetails = ({ task, onClose }: Props) => {
   const [confirm, setConfirm] = useState(false);
   const [editing, setEditing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const panelRef = useDialogA11y<HTMLElement>(true);
 
   const showToast = useToastStore((s) => s.showToast);
 
@@ -95,11 +97,13 @@ const TaskDetails = ({ task, onClose }: Props) => {
       className="fixed inset-0 z-50 flex justify-end bg-black/60"
     >
       <motion.aside
+        ref={panelRef}
+        tabIndex={-1}
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         transition={{ type: "tween", duration: 0.2 }}
         onClick={(e) => e.stopPropagation()}
-        className="h-full w-full max-w-lg border-l-2 border-line flex flex-col bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] overflow-y-auto scrollbar-thin scrollbar-thumb-primary"
+        className="outline-none h-full w-full max-w-lg border-l-2 border-line flex flex-col bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] overflow-y-auto scrollbar-thin scrollbar-thumb-primary"
       >
         <div className="mb-4 border-b border-line pb-4 flex items-start justify-between gap-3">
           {editing ? (

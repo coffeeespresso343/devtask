@@ -7,6 +7,7 @@ import TimelineView from "@/components/projects/TimelineView";
 import TaskDetailsHost from "@/components/tasks/TaskDetailsHost";
 import TaskForm, { type TaskFormValues } from "@/components/tasks/TaskForm";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import EmptyState from "@/components/ui/EmptyState";
 import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
 import { cn } from "@/lib/cn";
@@ -14,6 +15,7 @@ import { fieldClass } from "@/lib/styles";
 import { useDataStore } from "@/store/dataStore";
 import { useToastStore } from "@/store/toastStore";
 import type { Priority, TaskStatus } from "@/types";
+import { FolderX } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Link,
@@ -100,10 +102,15 @@ const ProjectDetailsPage = () => {
   if (!project) {
     return (
       <div className="py-20 text-center text-muted">
-        <p>Project not found.</p>
-        <Link to="/projects" className="text-primary">
-          Back to projets
-        </Link>
+        <EmptyState
+          title="Project not found."
+          icon={FolderX}
+          action={
+            <Link to="/projects" className="text-xs text-accent underline">
+              Back to project
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -123,7 +130,7 @@ const ProjectDetailsPage = () => {
           <div
             role="tablist"
             aria-label="Project sections"
-            className="flex gap-2 overflow-x-auto rounded-xl border border-line bg-fg/4 p-1 scrollbar-none [mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] lg:[mask-image:none]"
+            className="flex gap-2 max-w-fit overflow-x-auto rounded-xl border border-line bg-fg/4 p-1 scrollbar-none [mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] lg:[mask-image:none]"
           >
             {tabs.map((t) => (
               <button

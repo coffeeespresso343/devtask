@@ -17,7 +17,7 @@ const EmptyState = ({ icon: Icon, title, message, action }: Props) => {
         </div>
       )}
       <h2 className="font-semibold text-sm">{title}</h2>
-      <p className="mt-2 text-xs max-w-sm">{message}</p>
+      {message && <p className="mt-2 text-xs max-w-sm">{message}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

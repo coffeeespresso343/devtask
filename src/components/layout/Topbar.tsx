@@ -13,6 +13,7 @@ import { currentUser } from "@/lib/nav";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "@/hooks/useNotifications";
 import { cn } from "@/lib/cn";
+import { useDismiss } from "@/hooks/useDismiss";
 
 const Topbar = () => {
   const [menu, setMenu] = useState<"profile" | "notifications" | null>(null);
@@ -20,8 +21,8 @@ const Topbar = () => {
     useNotifications();
 
   const searchRef = useRef<HTMLInputElement>(null);
-  const profileRef = useRef<HTMLDivElement>(null);
-  const notiRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  useDismiss(headerRef, menu !== null, () => setMenu(null));
 
   const navigate = useNavigate();
 
@@ -37,33 +38,14 @@ const Topbar = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    if (menu === null) return;
-
-    const onDown = (e: MouseEvent) => {
-      if (
-        !profileRef.current?.contains(e.target as Node) &&
-        !notiRef.current?.contains(e.target as Node)
-      )
-        setMenu(null);
-    };
-
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
-
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
-
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [menu]);
-
   const toggle = (m: "profile" | "notifications") =>
     setMenu((cur) => (cur === m ? null : m));
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-bg/80 backdrop-blur px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:px-8">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-bg/80 backdrop-blur px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:px-8"
+    >
       <div className="relative max-w-md flex-1">
         <Search
           size={16}
@@ -80,7 +62,7 @@ const Topbar = () => {
         </kbd>
       </div>
 
-      <div ref={notiRef} className="ml-auto sm:relative">
+      <div className="ml-auto sm:relative">
         <button
           onClick={() => toggle("notifications")}
           className="relative rounded-xl bg-elevated p-2.5 text-muted hover:text-fg active:scale-98 transition"
@@ -101,7 +83,7 @@ const Topbar = () => {
             transition={{ type: "tween", duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "absolute inset-x-0 top-full mt-2 overflow-y-auto scrollbar-none max-h-[calc(100vh-12rem)] max-w-[calc(100vw-2rem)]",
+              "absolute inset-x-0 top-full overflow-y-auto scrollbar-none max-h-[calc(100vh-12rem)] ",
               "rounded-card border border-line bg-card p-3 text-sm shadow-xl sm:inset-x-auto sm:right-0 sm:w-80",
             )}
           >
@@ -154,7 +136,7 @@ const Topbar = () => {
         )}
       </div>
 
-      <div ref={profileRef} className="relative">
+      <div className="relative">
         <button
           onClick={() => toggle("profile")}
           className="flex items-center gap-1"
@@ -164,7 +146,7 @@ const Topbar = () => {
         </button>
 
         {menu === "profile" && (
-          <div className="absolute right-2 mt-2 w-48 rounded-card border border-line bg-card p-2 text-sm shadow-xl">
+          <div className="absolute right-0 mt-2 w-48 rounded-card border border-line bg-card p-2 text-sm shadow-xl">
             <button
               onClick={() => {
                 setMenu(null);

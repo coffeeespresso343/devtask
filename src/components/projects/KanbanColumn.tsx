@@ -5,6 +5,7 @@ import { ListX, Plus } from "lucide-react";
 import { DraggableTaskCard } from "./TaskCard";
 import { TaskStatusBadge } from "../ui/Badge";
 import EmptyState from "../ui/EmptyState";
+import { Button } from "../ui/Button";
 
 interface Props {
   id: TaskStatus;
@@ -48,6 +49,16 @@ const KanbanColumn = ({ id, title, tasks, onAdd, onOpen }: Props) => {
             icon={ListX}
             title="No tasks here"
             message="Drop one or add a task."
+            action={
+              <Button
+                onClick={() => onAdd(id)}
+                variant="ghost"
+                className="border border-line"
+              >
+                <Plus size={14} strokeWidth={2.5} />
+                Add task
+              </Button>
+            }
           />
         )}
 

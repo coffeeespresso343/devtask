@@ -1,3 +1,4 @@
+import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
@@ -9,6 +10,8 @@ interface ModalProps {
 }
 
 const Modal = ({ open, title, onClose, children }: ModalProps) => {
+  const ref = useDialogA11y<HTMLDivElement>(open);
+
   useEffect(() => {
     if (!open) return;
 
@@ -26,6 +29,8 @@ const Modal = ({ open, title, onClose, children }: ModalProps) => {
       onClick={onClose}
     >
       <div
+        ref={ref}
+        tabIndex={-1}
         role="dialog"
         onClick={(e) => e.stopPropagation()}
         className="w-full max-h-[90vh] max-w-md overflow-y-auto scrollbar-thin rounded-t-3xl border border-line bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-card sm:p-6"
