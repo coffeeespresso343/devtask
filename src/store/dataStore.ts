@@ -1,15 +1,22 @@
-import { seedProjects, seedTasks } from "@/data/seed";
-import type { Project, Task, TaskStatus } from "@/types";
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import * as api from "@/services/api";
+import type { Project, Task, TaskStatus, User } from "@/types";
 
+import { create } from "zustand";
+import { useAuthStore } from "./authStore";
+import { useToastStore } from "./toastStore";
 type NewTask = Partial<Omit<Task, "id" | "createdAt">> &
   Pick<Task, "projectId" | "title">;
 type NewProject = Pick<Project, "name" | "description" | "dueDate">;
 
 interface DataState {
+  status: "idle" | "loading" | "ready" | "error";
+  error?: string;
+  users: User[];
+  getUser: (id: string) => User | undefined;
   projects: Project[];
   tasks: Task[];
+  load: () => Promise<void>;
+  reset: () => void;
   addProject: (input: NewProject) => string;
   updateProject: (id: string, patch: Partial<Project>) => void;
   deleteProject: (id: string) => void;
@@ -17,74 +24,149 @@ interface DataState {
   updateTask: (id: string, patch: Partial<Task>) => void;
   deleteTask: (id: string) => void;
   moveTask: (id: string, status: TaskStatus) => void;
+  addMember: (projectId: string, email: string) => Promise<void>;
 }
-export const useDataStore = create<DataState>()(
-  persist(
-    (set) => ({
-      projects: seedProjects,
-      tasks: seedTasks,
 
-      addProject: (input) => {
-        const id = crypto.randomUUID();
-        set((s) => ({
-          projects: [
-            ...s.projects,
-            { ...input, id, status: "active", memberIds: ["u1"] },
-          ],
-        }));
+const me = (): string => useAuthStore.getState().user?.id ?? "";
+const fail = (e: unknown): void =>
+  useToastStore
+    .getState()
+    .showToast(
+      e instanceof Error ? e.message : "Something went wrong",
+      "error",
+    );
 
-        return id;
-      },
+export const useDataStore = create<DataState>()((set, get) => ({
+  status: "loading",
+  users: [],
+  getUser: (id) => get().users.find((u) => u.id === id),
+  projects: [],
+  tasks: [],
 
-      updateProject: (id, patch) => {
-        set((s) => ({
-          projects: s.projects.map((p) =>
-            p.id === id ? { ...p, ...patch } : p,
-          ),
-        }));
-      },
+  load: async () => {
+    set({ status: "loading", error: undefined });
 
-      deleteProject: (id) => {
-        set((s) => ({
-          projects: s.projects.filter((p) => p.id !== id),
-          tasks: s.tasks.filter((t) => t.projectId !== id),
-        }));
-      },
+    try {
+      const data = await api.fetchAll();
+      set({ ...data, status: "ready" });
+    } catch (e) {
+      set({
+        status: "error",
+        error: e instanceof Error ? e.message : "Failed to load data",
+      });
+    }
+  },
 
-      addTask: (input) => {
-        const id = crypto.randomUUID();
-        const task: Task = {
-          description: "",
-          status: "todo",
-          priority: "medium",
-          category: "General",
-          assigneeIds: ["u1"],
-          attachments: [],
-          comments: [],
-          ...input,
-          id,
-          createdAt: new Date().toISOString(),
-        };
-        set((s) => ({ tasks: [...s.tasks, task] }));
-        return id;
-      },
+  reset: () => {
+    set({
+      status: "idle",
+      error: undefined,
+      users: [],
+      projects: [],
+      tasks: [],
+    });
+  },
 
-      updateTask: (id, patch) => {
-        set((s) => ({
-          tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)),
-        }));
-      },
+  addProject: (input) => {
+    const id = crypto.randomUUID();
+    const newProject: Project = {
+      ...input,
+      id,
+      status: "active",
+      memberIds: [me()],
+    };
 
-      deleteTask: (id) => {
-        set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) }));
-      },
+    const prevProjects = get().projects;
+    set({ projects: [...prevProjects, newProject] });
+    api.insertProject(newProject, me()).catch((e) => {
+      set({ projects: prevProjects });
+      fail(e);
+    });
+    return id;
+  },
 
-      moveTask: (id, status) => {
-        set((s) => ({
-          tasks: s.tasks.map((t) => (t.id === id ? { ...t, status } : t)),
-        }));
-      },
-    }),
-    { name: "devtask-data" },
-  ),
-);
+  updateProject: (id, patch) => {
+    const prevProjects = get().projects;
+    set({
+      projects: prevProjects.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+    });
+    api.patchProject(id, patch).catch((e) => {
+      set({ projects: prevProjects });
+      fail(e);
+    });
+  },
+
+  deleteProject: (id) => {
+    const { projects, tasks } = get();
+    set({
+      projects: projects.filter((p) => p.id !== id),
+      tasks: tasks.filter((t) => t.projectId !== id),
+    });
+    api.removeProject(id).catch((e) => {
+      set({ projects: projects, tasks: tasks });
+      fail(e);
+    });
+  },
+
+  addTask: (input) => {
+    const id = crypto.randomUUID();
+    const newTask: Task = {
+      ...input,
+      id,
+      status: "todo",
+      priority: "medium",
+      description: "",
+      category: "General",
+      assigneeIds: [me()],
+      attachments: [],
+      comments: [],
+      createdAt: new Date().toISOString(),
+    };
+
+    const prevTasks = get().tasks;
+    set({ tasks: [...prevTasks, newTask] });
+    api.insertTask(newTask).catch((e) => {
+      set({ tasks: prevTasks });
+      fail(e);
+    });
+    return id;
+  },
+
+  updateTask: (id, patch) => {
+    const prevTasks = get().tasks;
+    set({
+      tasks: prevTasks.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+    });
+    api.patchTask(id, patch).catch((e) => {
+      set({ tasks: prevTasks });
+      fail(e);
+    });
+  },
+
+  deleteTask: (id) => {
+    const prev = get().tasks;
+    set({ tasks: prev.filter((t) => t.id !== id) });
+    api.removeTask(id).catch((e) => {
+      set({ tasks: prev });
+      fail(e);
+    });
+  },
+
+  moveTask: (id, status) => {
+    get().updateTask(id, { status });
+  },
+
+  addMember: async (projectId, email) => {
+    const profile = await api.addMember(projectId, email);
+    set((s) => ({
+      users: s.users.some((u) => u.id === profile.id)
+        ? s.users
+        : [...s.users, profile],
+      projects: s.projects.map((p) =>
+        p.id === projectId
+          ? { ...p, memberIds: [...p.memberIds, profile.id] }
+          : p,
+      ),
+    }));
+  },
+}));

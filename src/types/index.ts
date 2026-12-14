@@ -7,6 +7,7 @@ export type ProjectStatus = "active" | "on-hold" | "completed";
 export interface User {
   id: string;
   name: string;
+  email?: string;
   role: string;
   avatarColor: string;
 }

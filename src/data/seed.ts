@@ -1,3 +1,4 @@
+import { useDataStore } from "@/store/dataStore";
 import type { Priority, Project, Task, TaskStatus, User } from "@/types";
 
 export const users: User[] = [
@@ -10,10 +11,16 @@ export const users: User[] = [
     role: "System Designer",
     avatarColor: "#3B82F6",
   },
+  {
+    id: "u5",
+    name: "Alice",
+    role: "System Designer",
+    avatarColor: "#EC4899",
+  },
 ];
 
 export const getUser = (id: string): User | undefined =>
-  users.find((u) => u.id === id);
+  useDataStore.getState().users.find((u) => u.id === id);
 
 export const seedProjects: Project[] = [
   {
