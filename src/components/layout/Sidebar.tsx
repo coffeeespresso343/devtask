@@ -4,11 +4,14 @@ import { useUiStore } from "@/store/uiStore";
 import { CodeXml, Moon, Sun } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import Avatar from "../ui/Avatar";
-import { useSettingsStore } from "@/store/settingsStore";
+import { useAuthStore } from "@/store/authStore";
 
 const Sidebar = () => {
   const { theme, toggleTheme } = useUiStore();
-  const { name, role } = useSettingsStore();
+  const user = useAuthStore((s) => s.user);
+  const name = user?.name ?? "?";
+  const role = user?.role ?? "";
+  const color = user?.avatarColor;
 
   return (
     <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-line bg-sidebar p-4">
@@ -48,7 +51,7 @@ const Sidebar = () => {
       </button>
 
       <div className="flex items-center gap-4 border-t border-line px-2 pt-4">
-        <Avatar name={name} color="#8B5CF6" />
+        <Avatar name={name} color={color} />
         <div className="leading-tight">
           <p className="text-sm font-semibold">{name}</p>
           <p className="text-xs text-muted">{role}</p>

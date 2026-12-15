@@ -8,6 +8,7 @@ import {
   type TaskStatusFilter,
 } from "@/lib/constants";
 import { navItems } from "@/lib/nav";
+import { useAuthStore } from "@/store/authStore";
 import { useDataStore } from "@/store/dataStore";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -17,16 +18,17 @@ const MyTaskPage = () => {
   const [, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<TaskStatusFilter>("all");
+  const me = useAuthStore((s) => s.user?.id ?? "");
 
   const mine = useMemo(
     () =>
       tasks.filter(
         (t) =>
-          t.assigneeIds.includes("u1") &&
+          (t.assigneeIds ?? []).includes(me) &&
           (status === "all" || status === t.status) &&
           t.title.toLowerCase().includes(query.toLowerCase()),
       ),
-    [tasks, query, status],
+    [tasks, query, status, me],
   );
 
   const handleOpen = (taskId: string) => {

@@ -108,3 +108,19 @@ create policy "owner removes members or leave" on public.project_members
 create policy "members manage tasks" on public.tasks
   for all to authenticated
   using (public.is_member(project_id)) with check (public.is_member(project_id));
+
+grant usage on schema public to authenticated;
+
+grant select, insert, update, delete
+  on all tables in schema public to authenticated;
+
+grant usage, select
+  on all sequences in schema public to authenticated;
+
+grant execute
+  on function public.is_member(uuid), public.is_owner(uuid)
+  to authenticated;
+
+-- Make future tables work the same way
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to authenticated;

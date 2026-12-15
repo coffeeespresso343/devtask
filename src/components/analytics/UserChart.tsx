@@ -1,4 +1,3 @@
-import { users } from "@/data/seed";
 import { useDataStore } from "@/store/dataStore";
 import { useMemo } from "react";
 import ChartCard from "./ChartCard";
@@ -15,7 +14,7 @@ import {
 import { tick, tooltip } from "@/lib/styles";
 
 const UserChart = () => {
-  const tasks = useDataStore((s) => s.tasks);
+  const { tasks, users } = useDataStore();
   const byUser = useMemo(
     () =>
       users.map((u) => ({
@@ -25,8 +24,9 @@ const UserChart = () => {
         ).length,
         fill: u.avatarColor ?? "#F59E0B",
       })),
-    [tasks],
+    [tasks, users],
   );
+
   return (
     <ChartCard header="person">
       <ResponsiveContainer width="100%" height="100%">

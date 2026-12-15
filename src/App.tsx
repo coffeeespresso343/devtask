@@ -15,6 +15,7 @@ import { useAuthStore } from "./store/authStore";
 import { isConfigured } from "./lib/supabase";
 import LoginPage from "./pages/login/LoginPage";
 import { Button } from "./components/ui/Button";
+import { RotateCcw } from "lucide-react";
 
 function Centered({ children }: { children: ReactNode }) {
   return (
@@ -49,14 +50,17 @@ function Gate() {
     );
   }
 
-  if (status === "loading") return <Centered>Loading...l</Centered>;
+  if (status === "loading") return <Centered>Loading...</Centered>;
   if (status === "signedOut") return <LoginPage />;
   if (dataStatus === "error") {
     return (
       <Centered>
         <div className="space-y-3">
           <p className="text-danger">{error}</p>
-          <Button onClick={() => void load()}>Try again</Button>
+          <Button variant="ghost" onClick={() => void load()}>
+            <RotateCcw size={16} />
+            Try again
+          </Button>
         </div>
       </Centered>
     );

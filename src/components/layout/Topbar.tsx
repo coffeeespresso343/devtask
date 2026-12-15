@@ -9,16 +9,17 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Avatar from "../ui/Avatar";
-import { currentUser } from "@/lib/nav";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "@/hooks/useNotifications";
 import { cn } from "@/lib/cn";
 import { useDismiss } from "@/hooks/useDismiss";
+import { useAuthStore } from "@/store/authStore";
 
 const Topbar = () => {
   const [menu, setMenu] = useState<"profile" | "notifications" | null>(null);
   const { items, readIds, unreadCount, markRead, markAllRead } =
     useNotifications();
+  const user = useAuthStore((s) => s.user);
 
   const searchRef = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -141,7 +142,7 @@ const Topbar = () => {
           onClick={() => toggle("profile")}
           className="flex items-center gap-1"
         >
-          <Avatar name={currentUser.name} color={currentUser.color} />
+          <Avatar name={user?.name ?? "?"} color={user?.avatarColor} />
           <ChevronDown size={14} className="text-muted hidden sm:block" />
         </button>
 

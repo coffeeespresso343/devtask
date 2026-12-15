@@ -7,7 +7,6 @@ import TaskEditForm, { type Values } from "./TaskEditForm";
 import { useToastStore } from "@/store/toastStore";
 import DetailsList from "@/components/tasks/DetailsList";
 import Card from "@/components/ui/Card";
-import { users } from "@/data/seed";
 import Avatar from "@/components/ui/Avatar";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
@@ -15,6 +14,7 @@ import { useDataStore } from "@/store/dataStore";
 import { calculateFileSize } from "@/utils/size";
 import CommentSection from "@/components/tasks/CommentSection";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
+import { useAuthStore } from "@/store/authStore";
 
 interface Props {
   task: Task;
@@ -22,6 +22,13 @@ interface Props {
 }
 
 const TaskDetails = ({ task, onClose }: Props) => {
+  const users = useDataStore((s) => s.users);
+  const project = useDataStore((s) =>
+    s.projects.find((p) => p.id === task.projectId),
+  );
+  const me = useAuthStore((s) => s.user?.id ?? "");
+  const members = users.filter((u) => project?.memberIds.includes(u.id));
+
   const { updateTask, deleteTask } = useDataStore();
   const [confirm, setConfirm] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -81,7 +88,7 @@ const TaskDetails = ({ task, onClose }: Props) => {
         ...task.comments,
         {
           id: crypto.randomUUID(),
-          authorId: "u1",
+          authorId: me,
           body: body,
           createdAt: new Date().toISOString(),
         },
@@ -157,7 +164,7 @@ const TaskDetails = ({ task, onClose }: Props) => {
             Assignees
           </h3>
           <div className="flex flex-wrap gap-2">
-            {users.map((u) => {
+            {members.map((u) => {
               const on = task.assigneeIds.includes(u.id);
               return (
                 <button

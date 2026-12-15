@@ -1,16 +1,15 @@
 import PageTitle from "@/components/page/PageTitle";
 import { Button } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Input from "@/components/ui/Input";
-import { seedProjects, seedTasks } from "@/data/seed";
 import { cn } from "@/lib/cn";
+import { useAuthStore } from "@/store/authStore";
 import { useDataStore } from "@/store/dataStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useToastStore } from "@/store/toastStore";
 import { useUiStore, type Theme } from "@/store/uiStore";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Download, Moon, RotateCcw, Settings2, Sun } from "lucide-react";
+import { Download, Loader, LogOut, Moon, Settings2, Sun } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
@@ -49,12 +48,11 @@ const Section = ({
 
 const SettingsPage = () => {
   const { theme, setTheme } = useUiStore();
-  const { name, role, dueReminders, setProfile, setDueReminders } =
-    useSettingsStore();
-
+  const { dueReminders, setDueReminders } = useSettingsStore();
+  const { user, updateProfile, signOut } = useAuthStore();
   const showToast = useToastStore((s) => s.showToast);
-
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
 
   const {
     register,
@@ -62,12 +60,27 @@ const SettingsPage = () => {
     formState: { errors, isDirty },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name, role },
+    defaultValues: { name: user?.name ?? "", role: user?.role ?? "" },
   });
 
-  const saveProfile = (v: Values) => {
-    setProfile(v);
-    showToast("Profile saved");
+  const saveProfile = async (v: Values) => {
+    setProfileSaving(true);
+    try {
+      await updateProfile(v.name, v.role);
+      useDataStore.setState((s) => ({
+        users: s.users.map((u) =>
+          u.id === user?.id ? { ...u, name: v.name, role: v.role } : u,
+        ),
+      }));
+      showToast("Profile saved");
+    } catch (e) {
+      showToast(
+        e instanceof Error ? e.message : "Could not save profile",
+        "error",
+      );
+    } finally {
+      setProfileSaving(false);
+    }
   };
 
   const exportData = () => {
@@ -84,10 +97,10 @@ const SettingsPage = () => {
     showToast("Data exported", "info");
   };
 
-  const reset = () => {
-    useDataStore.setState({ projects: seedProjects, tasks: seedTasks });
-    setConfirmReset(false);
-    showToast("Demo data restored", "info");
+  const onSignOut = () => {
+    setLoading(true);
+    void signOut();
+    setLoading(false);
   };
 
   return (
@@ -131,8 +144,19 @@ const SettingsPage = () => {
             {...register("role")}
             error={errors.role?.message}
           />
-          <Button type="submit" disabled={!isDirty}>
-            Save profile
+          <Button
+            type="submit"
+            disabled={!isDirty || profileSaving}
+            className="w-full"
+          >
+            {profileSaving ? (
+              <>
+                <Loader size={16} />
+                Saving profile...
+              </>
+            ) : (
+              "Save profile"
+            )}
           </Button>
         </form>
       </Section>
@@ -160,24 +184,24 @@ const SettingsPage = () => {
         </label>
       </Section>
 
-      <Section title="Data" hint="Everything is stored in this browser only.">
+      <Section title="Account">
         <div className="flex flex-wrap gap-3">
           <Button variant="ghost" onClick={exportData}>
             <Download size={16} /> Export JSON
           </Button>
-          <Button variant="danger" onClick={() => setConfirmReset(true)}>
-            <RotateCcw size={16} /> Reset demo data
+          <Button variant="danger" onClick={onSignOut} disabled={loading}>
+            {loading ? (
+              <>
+                <Loader size={16} className="animate-spin" /> Signing out...
+              </>
+            ) : (
+              <>
+                <LogOut size={16} /> Sign out
+              </>
+            )}
           </Button>
         </div>
       </Section>
-
-      <ConfirmDialog
-        open={confirmReset}
-        title="Reset demo data?"
-        message="All projects and tasks return to the original demo set. You changes will be lost."
-        onCancel={() => setConfirmReset(false)}
-        onConfirm={reset}
-      />
     </div>
   );
 };

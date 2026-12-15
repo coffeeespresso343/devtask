@@ -48,7 +48,12 @@ export const useDataStore = create<DataState>()((set, get) => ({
 
     try {
       const data = await api.fetchAll();
-      set({ ...data, status: "ready" });
+      const self = useAuthStore.getState().user;
+      const users =
+        self && !data.users.some((u) => u.id === self.id)
+          ? [...data.users, self]
+          : data.users;
+      set({ ...data, users, status: "ready" });
     } catch (e) {
       set({
         status: "error",

@@ -1,7 +1,8 @@
-import { currentUser } from "@/lib/nav";
+import { useAuthStore } from "@/store/authStore";
 
 const WelcomeBanner = () => {
-  const firstName = currentUser.name.trim().split(/\s+/)[0];
+  const user = useAuthStore((s) => s.user);
+  const firstName = user?.name.trim().split(/\s+/)[0];
   return (
     <section className="relative overflow-hidden rounded-card border border-line bg-linear-to-br from-[#2a1b5e] via-[#1C1546] to-[#151A2E] p-6 lg:p-8">
       <svg

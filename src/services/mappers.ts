@@ -33,7 +33,7 @@ export interface TaskRow {
   status: TaskStatus;
   priority: Priority;
   category: string;
-  assignees_ids: string[];
+  assignee_ids: string[];
   due_date: string | null;
   estimate_hours: number | null;
   attachments: Attachment[];
@@ -77,14 +77,14 @@ export const toTask = (row: TaskRow): Task => ({
   projectId: row.project_id,
   title: row.title,
   category: row.category,
-  description: row.description,
+  description: row.description ?? "",
   status: row.status,
   priority: row.priority,
-  assigneeIds: row.assignees_ids,
+  assigneeIds: row.assignee_ids ?? [],
   dueDate: row.due_date ?? undefined,
   estimateHours: row.estimate_hours ?? undefined,
-  attachments: row.attachments,
-  comments: row.comments,
+  attachments: row.attachments ?? [],
+  comments: row.comments ?? [],
   createdAt: row.created_at,
 });
 
@@ -96,9 +96,9 @@ export const toTaskInsert = (t: Task) => ({
   description: t.description,
   status: t.status,
   priority: t.priority,
-  assigneeIds: t.assigneeIds,
-  dueDate: t.dueDate ?? null,
-  estimateHours: t.estimateHours ?? null,
+  assignee_ids: t.assigneeIds,
+  due_date: t.dueDate ?? null,
+  estimate_hours: t.estimateHours ?? null,
   attachments: t.attachments,
   comments: t.comments,
 });
@@ -111,7 +111,7 @@ export const toTaskPatch = (p: Partial<Task>): Record<string, unknown> => {
   if (p.status !== undefined) out.status = p.status;
   if (p.priority !== undefined) out.priority = p.priority;
   if (p.category !== undefined) out.category = p.category;
-  if (p.assigneeIds !== undefined) out.assigneeIds = p.assigneeIds;
+  if (p.assigneeIds !== undefined) out.assignee_ids = p.assigneeIds;
   if (p.attachments !== undefined) out.attachments = p.attachments;
   if (p.comments !== undefined) out.comments = p.comments;
   if ("dueDate" in p) out.due_date = p.dueDate ?? null;

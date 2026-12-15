@@ -5,6 +5,7 @@ import { PROJECT_STATUS_OPTIONS } from "@/lib/constants";
 import type { Project, ProjectStatus } from "@/types";
 import { useDataStore } from "@/store/dataStore";
 import { useToastStore } from "@/store/toastStore";
+import MembersPanel from "./MembersPanel";
 
 interface Props {
   project: Project;
@@ -43,6 +44,8 @@ const ProjectSettings = ({ project, onDelete }: Props) => {
           onSubmit={handleSave}
         />
       </div>
+
+      <MembersPanel project={project} />
 
       <label htmlFor="status" className="block text-sm text-muted">
         Status

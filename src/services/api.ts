@@ -109,7 +109,7 @@ export async function addMember(
 
   const profile = found.data as ProfileRow;
   const { error } = await supabase.from("project_members").insert({
-    projectId: projectId,
+    project_id: projectId,
     user_id: profile.id,
   });
 
@@ -117,6 +117,7 @@ export async function addMember(
     throw new Error("Already a member of this project.");
   if (error?.code === "42501")
     throw new Error("Only the project owner can add members.");
+
   check(error);
 
   return toUser(profile);

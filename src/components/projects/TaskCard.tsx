@@ -51,8 +51,8 @@ export const TaskCard = memo(function TaskCard({
             const user = getUser(id);
             return user ? (
               <Avatar
-                key={user.id}
-                name={user.name}
+                key={id}
+                name={user.name ?? "?"}
                 color={user.avatarColor}
                 size="sm"
                 className="ring-2 ring-elevated"
