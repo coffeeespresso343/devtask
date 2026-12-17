@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "success" | "danger";
 type Size = "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -15,6 +15,7 @@ const styles: Record<Variant, string> = {
   secondary: "border border-line bg-elevated text-fg hover:bg-elevated/70",
   ghost: "text-muted hover:text-fg hover:bg-line",
   danger: "bg-danger/15 text-danger hover:bg-danger/25",
+  success: "bg-success/15 text-success hover:bg-success/25",
 };
 
 const sizes: Record<Size, string> = {

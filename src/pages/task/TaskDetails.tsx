@@ -1,25 +1,40 @@
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+
 import type { Task } from "@/types";
 import { motion } from "framer-motion";
-import { FileText, Paperclip, Pencil, Trash2, Users2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  Check,
+  CheckCheck,
+  Pencil,
+  Text,
+  Trash2,
+  Users2,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import TaskEditForm, { type Values } from "./TaskEditForm";
 import { useToastStore } from "@/store/toastStore";
 import DetailsList from "@/components/tasks/DetailsList";
 import Card from "@/components/ui/Card";
 import Avatar from "@/components/ui/Avatar";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/Button";
 import { useDataStore } from "@/store/dataStore";
-import { calculateFileSize } from "@/utils/size";
-import CommentSection from "@/components/tasks/CommentSection";
+import CommentSection from "@/components/task-details/CommentSection";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useAuthStore } from "@/store/authStore";
+import AttachmentsSection from "@/components/task-details/AttachmentsSection";
+import { CategoryBadge, TaskStatusBadge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 
 interface Props {
   task: Task;
   onClose: () => void;
 }
+
+type Tab = "details" | "files" | "comments";
+
+export const iconBtn =
+  "grid size-11 shrink-0 place-items-center rounded-lg transition md:size-10";
 
 const TaskDetails = ({ task, onClose }: Props) => {
   const users = useDataStore((s) => s.users);
@@ -32,7 +47,11 @@ const TaskDetails = ({ task, onClose }: Props) => {
   const { updateTask, deleteTask } = useDataStore();
   const [confirm, setConfirm] = useState(false);
   const [editing, setEditing] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState<Tab>("details");
+  const [isMobile] = useState(
+    () => window.matchMedia("(max-width: 767px)").matches,
+  );
+
   const panelRef = useDialogA11y<HTMLElement>(true);
 
   const showToast = useToastStore((s) => s.showToast);
@@ -71,17 +90,6 @@ const TaskDetails = ({ task, onClose }: Props) => {
     updateTask(task.id, { assigneeIds: next });
   };
 
-  const handleAddFiles = (files: FileList | null) => {
-    if (!files?.length) return;
-    const added = Array.from(files).map((f) => ({
-      id: crypto.randomUUID(),
-      name: f.name,
-      size: f.size,
-    }));
-    updateTask(task.id, { attachments: [...task.attachments, ...added] });
-    showToast(`${added.length} file${added.length > 1 ? "s" : ""} attached`);
-  };
-
   const handleAddComment = (body: string) => {
     updateTask(task.id, {
       comments: [
@@ -98,150 +106,258 @@ const TaskDetails = ({ task, onClose }: Props) => {
     showToast("Added a new comment");
   };
 
+  const show = (t: Tab, display: "block" | "flex" = "block") =>
+    tab === t ? display : "hidden";
+
+  const tabs: { id: Tab; label: string; count?: number }[] = [
+    { id: "details", label: "Details" },
+    { id: "files", label: "Files", count: task.attachments.length },
+    { id: "comments", label: "Comments", count: task.comments.length },
+  ];
+
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex justify-end bg-black/60"
+      className={cn(
+        "fixed inset-0 z-50 flex items-end justify-center bg-black/60",
+        "md:items-stretch md:justify-end",
+      )}
     >
       <motion.aside
         ref={panelRef}
         tabIndex={-1}
-        initial={{ x: "100%" }}
-        animate={{ x: 0 }}
+        initial={isMobile ? { y: "100%" } : { x: "100%" }}
+        animate={{ x: 0, y: 0 }}
         transition={{ type: "tween", duration: 0.2 }}
         onClick={(e) => e.stopPropagation()}
-        className="outline-none h-full w-full max-w-lg border-l-2 border-line flex flex-col bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] overflow-y-auto scrollbar-thin scrollbar-thumb-primary"
+        className={cn(
+          "flex h-[92dvh] w-full flex-col rounded-t-2xl border-t border-line bg-card outline-none",
+          "md:h-full md:max-w-2xl md:rounded-none md:border-t-0 lg:max-w-4xl",
+        )}
       >
-        <div className="mb-4 border-b border-line pb-4 flex items-start justify-between gap-3">
-          {editing ? (
-            <h2 className="text-lg font-bold">Edit task</h2>
-          ) : (
-            <h2 className="text-lg font-extrabold">{task.title}</h2>
-          )}
-          <div className="flex gap-1">
-            {!editing && (
+        <header className="border-b border-line px-5 pb-4 pt-3 md:px-7 md:pt-5">
+          <div className="mx-auto mb-2 h-1 w-9 rounded-full bg-line md:hidden" />
+
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-sm text-muted">
+              {project?.name}
+            </p>
+
+            <div className="flex shrink-0 gap-0.5">
+              {!editing && (
+                <button
+                  type="button"
+                  title="Edit task"
+                  onClick={() => setEditing(true)}
+                  className={cn(
+                    iconBtn,
+                    "text-muted hover:bg-elevated hover:text-fg",
+                  )}
+                >
+                  <Pencil size={16} />
+                </button>
+              )}
               <button
-                onClick={() => setEditing(true)}
-                className="rounded-lg p-2.5 text-muted bg-elevated/40 hover:text-fg hover:bg-elevated"
+                type="button"
+                title="Delete task"
+                onClick={() => setConfirm(true)}
+                className={cn(
+                  iconBtn,
+                  "text-danger/90 hover:bg-danger/15 hover:text-danger",
+                )}
               >
-                <Pencil size={16} />
+                <Trash2 size={16} />
               </button>
-            )}
-            <button
-              onClick={() => setConfirm(true)}
-              className="rounded-lg p-2.5 bg-danger/10 text-danger/90 hover:bg-danger/15 hover:text-danger"
-            >
-              <Trash2 size={16} />
-            </button>
-            <button
-              onClick={onClose}
-              className="rounded-lg p-2.5 text-muted hover:text-fg hover:bg-elevated"
-            >
-              <X size={16} />
-            </button>
+              <button
+                type="button"
+                title="Close (Esc)"
+                onClick={onClose}
+                className={cn(
+                  iconBtn,
+                  "text-muted hover:bg-elevated hover:text-fg",
+                )}
+              >
+                <X size={16} />
+              </button>
+            </div>
           </div>
+
+          <div className="flex flex-wrap gap-2 items-center">
+            <h2 className="mt-2 text-lg font-extrabold leading-snug md:text-xl">
+              {editing ? "Edit task" : task.title}
+            </h2>
+            {!editing && (
+              <div className="mt-3 flex flex-wrap  gap-2">
+                {task.category && (
+                  <CategoryBadge category={task.category} size="sm" />
+                )}
+                {task.status && (
+                  <TaskStatusBadge
+                    status={task.status}
+                    label
+                    ghost={false}
+                    size="xs"
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        </header>
+
+        {/* Mobile tabs */}
+        <div className="mx-5 mt-3 flex gap-1 rounded-xl bg-elevated p-1 md:hidden">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              onClick={() => setTab(t.id)}
+              className={cn(
+                "flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition",
+                tab === t.id ? "bg-card text-fg" : "text-muted hover:text-fg",
+              )}
+            >
+              {t.label}
+              {t.count !== undefined && (
+                <span className="rounded-full bg-line px-1.5 text-xs">
+                  {t.count}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
 
-        {editing ? (
-          <TaskEditForm
-            task={task}
-            onSubmit={handleSave}
-            onCancel={() => setEditing(false)}
-          />
-        ) : (
-          <Card>
-            <p className="text-sm">
-              {task.description || "No description yet."}
-            </p>
-          </Card>
-        )}
+        {/* Body */}
+        <div
+          className={cn(
+            "min-h-0 flex-1 overflow-y-auto px-5 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] scrollbar-thin scrollbar-thumb-accent md:px-7",
+          )}
+        >
+          <div
+            className={cn(
+              "flex flex-col gap-6",
+              "lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-7",
+            )}
+          >
+            {/* Main Column */}
+            <div className="flex min-w-0 flex-col gap-6">
+              <section className={cn(show("details"), "md:block")}>
+                {editing ? (
+                  <TaskEditForm
+                    task={task}
+                    onSubmit={handleSave}
+                    onCancel={() => setEditing(false)}
+                  />
+                ) : (
+                  <Card>
+                    <h3 className="flex mb-2 gap-2 items-center text-sm font-bold">
+                      <Text
+                        size={14}
+                        className="text-muted"
+                        strokeWidth={2.5}
+                      />
+                      Description
+                    </h3>
+                    {task.description ? (
+                      <p className="text-sm leading-relaxed">
+                        {task.description}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-muted text-center">
+                        No description yet.
+                      </p>
+                    )}
+                  </Card>
+                )}
+              </section>
 
-        <DetailsList task={task} />
+              <section className={cn(show("files"), "md:block")}>
+                <AttachmentsSection
+                  attachments={task.attachments}
+                  projectId={task.projectId}
+                  taskId={task.id}
+                  taskName={task.title}
+                />
+              </section>
 
-        <section className="mt-6">
-          <h3 className="mb-2 flex gap-2 items-center text-sm font-bold">
-            <Users2 size={14} className="text-primary" strokeWidth={2.5} />
-            Assignees
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {members.map((u) => {
-              const on = task.assigneeIds.includes(u.id);
-              return (
-                <button
-                  key={u.id}
-                  className={cn(
-                    "flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 active:scale-98",
-                    on
-                      ? "border-primary bg-primary/15 text-fg"
-                      : "border-line text-muted hover:text-fg",
-                  )}
-                  onClick={() => toggleAssignee(u.id)}
-                >
-                  <Avatar name={u.name} color={u.avatarColor} size="sm" />{" "}
-                  {u.name}
-                </button>
-              );
-            })}
-          </div>
-        </section>
+              <div className={cn(show("comments"), "md:block")}>
+                <CommentSection
+                  comments={task.comments}
+                  onAdd={handleAddComment}
+                />
+              </div>
+            </div>
 
-        <section className="mt-6">
-          <div className="flex mb-2 items-center justify-between">
-            <h3 className="flex gap-2 items-center text-sm font-bold">
-              <FileText size={14} className="text-warning" strokeWidth={2.5} />
-              Attachments ({task.attachments.length})
-            </h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => fileRef.current?.click()}
-              className="min-h-10 bg-line/70 text-xs text-warning"
+            {/* Sidebar: first on tablet, right col on desktop */}
+            <div
+              className={cn(
+                show("details", "flex"),
+                "flex-col gap-5 md:order-first md:flex lg:order-0",
+              )}
             >
-              <Paperclip size={14} /> Upload
-            </Button>
+              <section className="border border-line p-5 rounded-card">
+                <div className="mb-2 flex items-center justify-between">
+                  <h3 className="flex gap-2 items-center text-sm font-bold">
+                    <Users2
+                      size={14}
+                      className="text-primary"
+                      strokeWidth={2.5}
+                    />
+                    Assignees
+                  </h3>
+                  <span className="text-xs text-muted">
+                    {task.assigneeIds.length} of {members.length}
+                  </span>
+                </div>
 
-            <input
-              ref={fileRef}
-              type="file"
-              multiple
-              hidden
-              onChange={(e) => {
-                handleAddFiles(e.target.files);
-                e.target.value = "";
-              }}
-            />
+                <div className="flex flex-wrap gap-2">
+                  {members.map((u) => {
+                    const on = task.assigneeIds.includes(u.id);
+                    return (
+                      <button
+                        type="button"
+                        key={u.id}
+                        className={cn(
+                          "flex min-h-10 md:min-h-8 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 active:scale-98",
+                          on
+                            ? "border-primary bg-primary/15 text-fg"
+                            : "border-line text-muted hover:bg-elevated hover:text-fg",
+                        )}
+                        onClick={() => toggleAssignee(u.id)}
+                      >
+                        <Avatar name={u.name} color={u.avatarColor} size="sm" />{" "}
+                        {u.name}
+                        {on && (
+                          <Check
+                            size={14}
+                            strokeWidth={2.5}
+                            className="text-primary"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+              <DetailsList task={task} />
+              <div className="border-t border-line py-2">
+                {task.status === "done" ? (
+                  <div className="w-full bg-success/15 border border-success/20 text-success  inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold">
+                    <CheckCheck size={18} />
+                    Completed
+                  </div>
+                ) : (
+                  <Button
+                    onClick={() => updateTask(task.id, { status: "done" })}
+                    className="w-full"
+                  >
+                    <CheckCheck size={18} />
+                    Mark as done
+                  </Button>
+                )}
+              </div>
+            </div>
           </div>
-
-          <ul className="space-y-2">
-            {task.attachments.map((a) => (
-              <li
-                key={a.id}
-                className="flex items-center gap-2 rounded-xl bg-elevated px-3 py-2 text-sm"
-              >
-                <Paperclip size={14} className="text-warning" />
-                <span className="flex-1 truncate">{a.name}</span>
-                <span className="text-xs text-muted">
-                  {calculateFileSize(a.size)}
-                </span>
-                <button
-                  className="text-muted hover:text-danger"
-                  onClick={() =>
-                    updateTask(task.id, {
-                      attachments: task.attachments.filter(
-                        (x) => x.id !== a.id,
-                      ),
-                    })
-                  }
-                >
-                  <X size={14} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className="mt-6">
-          <CommentSection comments={task.comments} onAdd={handleAddComment} />
         </div>
 
         <ConfirmDialog

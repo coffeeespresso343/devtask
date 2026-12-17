@@ -1,4 +1,6 @@
 import type {
+  Activity,
+  ActivityAction,
   Attachment,
   Comment,
   Priority,
@@ -18,6 +20,7 @@ export interface ProfileRow {
 
 export interface ProjectRow {
   id: string;
+  owner_id: string;
   name: string;
   description: string;
   status: ProjectStatus;
@@ -65,6 +68,7 @@ export const toUser = (row: ProfileRow): User => ({
 
 export const toProject = (row: ProjectRow): Project => ({
   id: row.id,
+  ownerId: row.owner_id,
   name: row.name,
   description: row.description,
   status: row.status,
@@ -132,3 +136,21 @@ export const toProjectPatch = (
 
   return out;
 };
+
+export interface ActivityRow {
+  id: string;
+  project_id: string;
+  actor_id: string;
+  action: ActivityAction;
+  target: string;
+  created_at: string;
+}
+
+export const toActivity = (r: ActivityRow): Activity => ({
+  id: r.id,
+  projectId: r.project_id,
+  actorId: r.actor_id,
+  action: r.action,
+  target: r.target,
+  createdAt: r.created_at,
+});

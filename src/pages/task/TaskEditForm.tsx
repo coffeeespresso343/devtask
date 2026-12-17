@@ -46,7 +46,7 @@ const TaskEditForm = ({ task, onSubmit, onCancel }: Props) => {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: toValues(task),
@@ -104,6 +104,7 @@ const TaskEditForm = ({ task, onSubmit, onCancel }: Props) => {
 
       <div className="flex gap-2 border-t border-line pt-3">
         <Button
+          type="button"
           variant="secondary"
           onClick={() => {
             reset(toValues(task));
@@ -113,7 +114,7 @@ const TaskEditForm = ({ task, onSubmit, onCancel }: Props) => {
         >
           Cancel
         </Button>
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={!isDirty}>
           Save
         </Button>
       </div>

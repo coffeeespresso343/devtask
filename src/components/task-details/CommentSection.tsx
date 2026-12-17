@@ -22,8 +22,8 @@ const CommentSection = ({ comments, onAdd }: Props) => {
   };
 
   return (
-    <section className="space-y-3">
-      <h3 className="flex gap-2 items-center text-sm font-bold">
+    <section className="space-y-3 border border-line rounded-card p-5">
+      <h3 className="flex gap-2 mb-4 items-center text-sm font-bold">
         <MessageSquare size={14} className="text-info" strokeWidth={2.5} />
         Comments ({comments.length})
       </h3>
@@ -39,20 +39,24 @@ const CommentSection = ({ comments, onAdd }: Props) => {
               <Avatar
                 name={author?.name ?? "?"}
                 color={author?.avatarColor}
-                size="sm"
+                size="md"
               />
-              <div className="min-w-0 flex-1 rounded-xl bg-elevated p-3 text-sm">
+              <div className="min-w-0 flex-1 text-sm">
                 <p className="text-xs text-muted">
                   <span className="font-semibold text-fg">
-                    {" "}
                     {author?.name ?? "Unknown"}
-                  </span>{" "}
-                  {" - "}
-                  {formatDistanceToNow(parseISO(c.createdAt), {
-                    addSuffix: true,
-                  })}
+                  </span>
+                  <span className="ml-1 text-[11px]">
+                    {formatDistanceToNow(parseISO(c.createdAt), {
+                      addSuffix: true,
+                    })}
+                  </span>
                 </p>
-                <p className="mt-1 whitespace-pre-wrap break-words">{c.body}</p>
+                <div className="mt-1 rounded-lg rounded-tl-none bg-elevated p-3">
+                  <p className="whitespace-pre-wrap text-xs break-words">
+                    {c.body}
+                  </p>
+                </div>
               </div>
             </li>
           );

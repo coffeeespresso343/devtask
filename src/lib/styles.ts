@@ -14,3 +14,6 @@ export const tooltip = {
   // itemStyle: { color: "var(--text)" },
   cursor: { fill: "rgba(139,92,246,0.08)" },
 };
+
+export const iconBtn =
+  "grid size-11 shrink-0 place-items-center rounded-lg transition md:size-10";

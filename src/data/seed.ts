@@ -1,5 +1,5 @@
 import { useDataStore } from "@/store/dataStore";
-import type { Priority, Project, Task, TaskStatus, User } from "@/types";
+import type { Priority, Task, TaskStatus, User } from "@/types";
 
 export const users: User[] = [
   { id: "u1", name: "Linn Khant", role: "Developer", avatarColor: "#8B5CF6" },
@@ -22,46 +22,46 @@ export const users: User[] = [
 export const getUser = (id: string): User | undefined =>
   useDataStore.getState().users.find((u) => u.id === id);
 
-export const seedProjects: Project[] = [
-  {
-    id: "p1",
-    name: "Urban Mart",
-    description: "E-Commerce Web App - built with React, TypeScript & Supabase",
-    status: "active",
-    memberIds: ["u1", "u2", "u3"],
-    dueDate: "2026-12-20",
-  },
-  {
-    id: "p2",
-    name: "Mobile App",
-    description: "Cross-platform companion app.",
-    status: "active",
-    memberIds: ["u1", "u3"],
-    dueDate: "2026-12-20",
-  },
-  {
-    id: "p3",
-    name: "API Gateway",
-    description: "Rate limiting and auth gateway.",
-    status: "on-hold",
-    memberIds: ["u3"],
-  },
-  {
-    id: "p4",
-    name: "Design System",
-    description: "Share component library.",
-    status: "active",
-    memberIds: ["u2", "u1"],
-    dueDate: "2027-02-01",
-  },
-  {
-    id: "p5",
-    name: "Docs Site",
-    description: "Public documentation",
-    status: "completed",
-    memberIds: ["u1"],
-  },
-];
+// export const seedProjects: Project[] = [
+//   {
+//     id: "p1",
+//     name: "Urban Mart",
+//     description: "E-Commerce Web App - built with React, TypeScript & Supabase",
+//     status: "active",
+//     memberIds: ["u1", "u2", "u3"],
+//     dueDate: "2026-12-20",
+//   },
+//   {
+//     id: "p2",
+//     name: "Mobile App",
+//     description: "Cross-platform companion app.",
+//     status: "active",
+//     memberIds: ["u1", "u3"],
+//     dueDate: "2026-12-20",
+//   },
+//   {
+//     id: "p3",
+//     name: "API Gateway",
+//     description: "Rate limiting and auth gateway.",
+//     status: "on-hold",
+//     memberIds: ["u3"],
+//   },
+//   {
+//     id: "p4",
+//     name: "Design System",
+//     description: "Share component library.",
+//     status: "active",
+//     memberIds: ["u2", "u1"],
+//     dueDate: "2027-02-01",
+//   },
+//   {
+//     id: "p5",
+//     name: "Docs Site",
+//     description: "Public documentation",
+//     status: "completed",
+//     memberIds: ["u1"],
+//   },
+// ];
 
 const t = (
   id: string,

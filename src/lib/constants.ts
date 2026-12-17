@@ -41,5 +41,5 @@ export const FILTERED_PROJECT_STATUS_OPTIONS: {
 export const statusLabel: Record<TaskStatus, string> = {
   todo: "To Do",
   "in-progress": "In Progress",
-  done: "Done",
+  done: "Completed",
 };

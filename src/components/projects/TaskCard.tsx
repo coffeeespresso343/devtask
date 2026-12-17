@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import type { Task } from "@/types";
 import { useDraggable } from "@dnd-kit/core";
 import { memo } from "react";
-import { PriorityBadge } from "../ui/Badge";
+import { CategoryBadge, PriorityBadge } from "../ui/Badge";
 import { Calendar } from "lucide-react";
 import { formatDate } from "@/utils/date";
 import { getUser } from "@/data/seed";
@@ -39,9 +39,7 @@ export const TaskCard = memo(function TaskCard({
       )}
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <span className="rounded-md bg-primary/15 px-2.5 py-1 text-xs font-medium text-primary">
-          {task.category}
-        </span>
+        <CategoryBadge category={task.category} size="sm" />
         <PriorityBadge priority={task.priority} />
       </div>
 

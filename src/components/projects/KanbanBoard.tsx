@@ -64,7 +64,6 @@ const KanbanBoard = ({ tasks, onAdd, onOpen }: Props) => {
           <KanbanColumn
             key={c.id}
             id={c.id}
-            title={c.title}
             tasks={tasks.filter((t) => t.status === c.id)}
             onAdd={onAdd}
             onOpen={onOpen}

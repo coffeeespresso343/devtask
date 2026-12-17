@@ -1,7 +1,7 @@
 import type { Task } from "@/types";
-import { FileText, FileX } from "lucide-react";
+import { FileX } from "lucide-react";
 import EmptyState from "../ui/EmptyState";
-import { calculateFileSize } from "@/utils/size";
+import FileCard from "../tasks/FileCard";
 
 interface Props {
   tasks: Task[];
@@ -9,7 +9,12 @@ interface Props {
 
 const FileView = ({ tasks }: Props) => {
   const files = tasks.flatMap((t) =>
-    t.attachments.map((a) => ({ ...a, task: t.title })),
+    t.attachments.map((a) => ({
+      ...a,
+      task: t.title,
+      taskId: t.id,
+      taskName: t.title,
+    })),
   );
 
   if (files.length === 0) {
@@ -25,16 +30,13 @@ const FileView = ({ tasks }: Props) => {
   return (
     <ul className="space-y-3">
       {files.map((f) => (
-        <li
+        <FileCard
           key={f.id}
-          className="flex items-center gap-3 rounded-xl border border-line bg-card p-3 text-sm"
-        >
-          <FileText className="text-warning" />
-          <span className="flex-1 truncate font-semibold">{f.name}</span>
-          <span className="text-xs text-muted">
-            {f.task} . {calculateFileSize(f.size)}
-          </span>
-        </li>
+          file={f}
+          taskId={f.taskId}
+          taskName={f.taskName}
+          isFileViewTab
+        />
       ))}
     </ul>
   );

@@ -1,7 +1,6 @@
 import { getUser } from "@/data/seed";
 import type { Project } from "@/types";
 import {
-  Calendar,
   ChevronRight,
   MoreHorizontal,
   Plus,
@@ -10,10 +9,10 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Avatar from "../ui/Avatar";
-import { formatDate } from "@/utils/date";
 import { Button } from "../ui/Button";
 import { ProjectStatusBadge } from "../ui/Badge";
 import { useEffect, useRef, useState } from "react";
+import DueDate from "../ui/DueDate";
 
 interface Props {
   project: Project;
@@ -111,9 +110,7 @@ const ProjectHeader = ({ project, onNewTask, onSettings, onDelete }: Props) => {
               )}
             </div>
             {project.dueDate && (
-              <span className="flex items-center gap-1 whitespace-nowrap text-xs text-muted">
-                <Calendar size={14} /> Due {formatDate(project.dueDate)}
-              </span>
+              <DueDate date={project.dueDate} showHint showIcon="yes" />
             )}
           </div>
 

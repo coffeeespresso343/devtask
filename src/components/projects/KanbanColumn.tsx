@@ -9,13 +9,12 @@ import { Button } from "../ui/Button";
 
 interface Props {
   id: TaskStatus;
-  title: string;
   tasks: Task[];
   onAdd: (status: TaskStatus) => void;
   onOpen: (id: string) => void;
 }
 
-const KanbanColumn = ({ id, title, tasks, onAdd, onOpen }: Props) => {
+const KanbanColumn = ({ id, tasks, onAdd, onOpen }: Props) => {
   const { setNodeRef, isOver } = useDroppable({ id });
 
   return (
@@ -28,7 +27,7 @@ const KanbanColumn = ({ id, title, tasks, onAdd, onOpen }: Props) => {
     >
       <header className="flex border-b border-line mb-3 items-center justify-between px-1 pb-2">
         <div className="flex items-center gap-2">
-          <TaskStatusBadge status={id} label={title} />
+          <TaskStatusBadge status={id} label ghost />
           <span className="rounded-full bg-elevated px-2 py-0.5 text-xs text-muted">
             {tasks.length}
           </span>

@@ -1,6 +1,7 @@
 import { cn } from "@/lib/cn";
+import { statusLabel } from "@/lib/constants";
 import type { Priority, ProjectStatus, TaskStatus } from "@/types";
-import { Circle, CircleCheckBig, Loader, type LucideIcon } from "lucide-react";
+import { CheckCheck, Circle, Loader, Tag, type LucideIcon } from "lucide-react";
 
 const PriorityTone: Record<Priority, string> = {
   high: "bg-danger/15 text-danger",
@@ -62,20 +63,22 @@ const statMap: Record<TaskStatus, StatusConfig> = {
     color: "text-secondary",
   },
   done: {
-    icon: CircleCheckBig,
+    icon: CheckCheck,
     color: "text-success",
   },
 };
 
-type Size = "sm" | "md";
+type Size = "xs" | "sm" | "md";
 export const TaskStatusBadge = ({
   status,
   label,
+  ghost,
   className,
   size = "md",
 }: {
   status: TaskStatus;
-  label?: string;
+  label?: boolean;
+  ghost?: boolean;
   className?: string;
   size?: Size;
 }) => {
@@ -85,14 +88,54 @@ export const TaskStatusBadge = ({
   return (
     <span
       className={cn(
-        "flex items-center gap-1 font-bold",
+        "inline-flex items-center gap-1 font-bold",
+        ghost && "bg-transparent",
+        !ghost &&
+          "items-center border rounded-full font-semibold px-2.5 py-0.5",
+        !ghost && status === "done"
+          ? "bg-success/15 border-success/25"
+          : status === "in-progress"
+            ? "bg-secondary/15 border-secondary/25"
+            : "bg-primary/15 border-primary/25",
         config.color,
         className,
         size === "md" ? "text-sm" : "text-xs",
       )}
     >
-      <Icon size={size === "md" ? 16 : 14} strokeWidth={2.5} />
-      <span>{label}</span>
+      <Icon
+        size={size === "md" ? 16 : size === "sm" ? 14 : 12}
+        strokeWidth={2.5}
+      />
+      {label && (
+        <span className="text-xs font-semibold">{statusLabel[status]}</span>
+      )}
+    </span>
+  );
+};
+
+interface CategoryProps {
+  category: string;
+  size?: Size;
+  className?: string;
+}
+export const CategoryBadge = ({
+  category,
+  size = "sm",
+  className,
+}: CategoryProps) => {
+  return (
+    <span
+      className={cn(
+        "inline-flex gap-1 items-center rounded-md border border-line bg-info/10 px-3 py-1 text-info font-medium",
+        size === "md" ? "text-sm" : "text-xs",
+        className,
+      )}
+    >
+      <Tag
+        size={size === "md" ? 14 : size === "sm" ? 12 : 10}
+        strokeWidth={2.5}
+      />
+      {category}
     </span>
   );
 };

@@ -8,18 +8,26 @@ import {
 import { useDataStore } from "@/store/dataStore";
 import { useToastStore } from "@/store/toastStore";
 import type { Priority, Task, TaskStatus } from "@/types";
-import { formatDate } from "@/utils/date";
 import EmptyState from "../ui/EmptyState";
 import { ListX } from "lucide-react";
 import { PriorityBadge } from "../ui/Badge";
 import Avatar from "../ui/Avatar";
+import DueDate from "../ui/DueDate";
 
 interface Props {
   tasks: Task[];
   onOpen: (taskId: string) => void;
 }
 
-const TASK_HEADERS = ["#", "Task", "Status", "Priority", "Assignee", "Due"];
+const TASK_HEADERS = [
+  "#",
+  "Task",
+  "Status",
+  "Priority",
+  "Assignee",
+  "Due",
+  "Created at",
+];
 
 const sel =
   "w-full rounded-lg border border-line bg-bg-2 px-2 py-1 text-xs min-w-0 sm:text-sm";
@@ -72,63 +80,68 @@ const ListView = ({ tasks, onOpen }: Props) => {
   return (
     <>
       <div className="space-y-3 md:hidden">
-        {tasks.map((t) => (
-          <div
-            key={t.id}
-            className="rounded-card border border-line bg-card p-4"
-          >
-            <div className="relative">
-              <div className="flex items-start justify-between gap-3">
-                {onOpen ? (
-                  <button
-                    onClick={() => onOpen(t.id)}
-                    className={cn(
-                      "min-w-0 break-words text-left text-sm font-semibold hover:text-primary",
-                      "after:absolute after:inset-0 after:content['']",
+        {tasks.map((t) => {
+          return (
+            <div
+              key={t.id}
+              className="rounded-card border border-line bg-card p-4"
+            >
+              <div className="relative">
+                <div className="flex items-start justify-between gap-3">
+                  {onOpen ? (
+                    <button
+                      onClick={() => onOpen(t.id)}
+                      className={cn(
+                        "min-w-0 break-words text-left text-sm font-semibold hover:text-primary",
+                        "after:absolute after:inset-0 after:content['']",
+                      )}
+                    >
+                      {t.title}
+                    </button>
+                  ) : (
+                    <p className="text-sm font-semibold">{t.title}</p>
+                  )}
+
+                  <PriorityBadge priority={t.priority} />
+                </div>
+
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <div className="flex -space-x-1.5">
+                    {t.assigneeIds.slice(0, 3).map((id) => {
+                      const u = getUser(id);
+
+                      return u ? (
+                        <Avatar
+                          key={u.id}
+                          name={u.name}
+                          color={u.avatarColor}
+                          size="sm"
+                          className="ring-2 ring-card"
+                        />
+                      ) : null;
+                    })}
+                    {t.assigneeIds.length > 3 && (
+                      <span className="flex size-6 items-center justify-center rounded-full bg-elevated text-[10px] font-bold ring-2 ring-elevated">
+                        +{t.assigneeIds.length - 3}
+                      </span>
                     )}
-                  >
-                    {t.title}
-                  </button>
-                ) : (
-                  <p className="text-sm font-semibold">{t.title}</p>
-                )}
+                  </div>
 
-                <PriorityBadge priority={t.priority} />
-              </div>
-
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <div className="flex -space-x-1.5">
-                  {t.assigneeIds.slice(0, 3).map((id) => {
-                    const u = getUser(id);
-
-                    return u ? (
-                      <Avatar
-                        key={u.id}
-                        name={u.name}
-                        color={u.avatarColor}
-                        size="sm"
-                        className="ring-2 ring-card"
-                      />
-                    ) : null;
-                  })}
-                  {t.assigneeIds.length > 3 && (
-                    <span className="flex size-6 items-center justify-center rounded-full bg-elevated text-[10px] font-bold ring-2 ring-elevated">
-                      +{t.assigneeIds.length - 3}
-                    </span>
+                  {t.dueDate ? (
+                    <DueDate date={t.dueDate} showHint showIcon="yes" />
+                  ) : (
+                    <span className="-mt-1 font-semibold text-muted">-</span>
                   )}
                 </div>
-                <span className="text-xs text-muted">
-                  {t.dueDate ? `Due ${formatDate(t.dueDate)}` : ""}
-                </span>
+              </div>
+
+              <div className="mt-3 flex gap-2">
+                {statusSelect(t)}
+                {prioritySelect(t)}
               </div>
             </div>
-
-            <div className="mt-3 flex gap-2">
-              {statusSelect(t)}
-              {prioritySelect(t)}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div
@@ -144,6 +157,7 @@ const ListView = ({ tasks, onOpen }: Props) => {
             <col className="w-40" />
             <col className="w-32" />
             <col className="w-50" />
+            <col className="w-32" />
             <col className="w-32" />
           </colgroup>
 
@@ -242,7 +256,17 @@ const ListView = ({ tasks, onOpen }: Props) => {
                     onClick={() => onOpen(t.id)}
                     className="px-4 py-3 whitespace-nowrap text-muted"
                   >
-                    {t.dueDate ? formatDate(t.dueDate) : "-"}
+                    {t.dueDate ? (
+                      <DueDate date={t.dueDate} decorateLabel />
+                    ) : (
+                      "-"
+                    )}
+                  </td>
+                  <td
+                    onClick={() => onOpen(t.id)}
+                    className="px-4 py-3 whitespace-nowrap text-muted"
+                  >
+                    {t.createdAt ? <DueDate date={t.createdAt} /> : "-"}
                   </td>
                 </tr>
               );

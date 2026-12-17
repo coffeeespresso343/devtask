@@ -1,5 +1,12 @@
 import * as api from "@/services/api";
-import type { Project, Task, TaskStatus, User } from "@/types";
+import type {
+  Activity,
+  ActivityAction,
+  Project,
+  Task,
+  TaskStatus,
+  User,
+} from "@/types";
 
 import { create } from "zustand";
 import { useAuthStore } from "./authStore";
@@ -15,6 +22,7 @@ interface DataState {
   getUser: (id: string) => User | undefined;
   projects: Project[];
   tasks: Task[];
+  activity: Activity[];
   load: () => Promise<void>;
   reset: () => void;
   addProject: (input: NewProject) => string;
@@ -36,12 +44,37 @@ const fail = (e: unknown): void =>
       "error",
     );
 
+const log = (
+  projectId: string,
+  action: ActivityAction,
+  target: string,
+): void => {
+  const entry: Activity = {
+    id: crypto.randomUUID(),
+    projectId,
+    actorId: me(),
+    action,
+    target,
+    createdAt: new Date().toISOString(),
+  };
+
+  useDataStore.setState((s) => ({
+    activity: [entry, ...s.activity].slice(0, 20),
+  }));
+
+  api.insertActivity(entry).catch(() => undefined);
+};
+
+const filePaths = (tasks: Task[]): string[] =>
+  tasks.flatMap((t) => t.attachments.flatMap((a) => (a.path ? [a.path] : [])));
+
 export const useDataStore = create<DataState>()((set, get) => ({
   status: "loading",
   users: [],
   getUser: (id) => get().users.find((u) => u.id === id),
   projects: [],
   tasks: [],
+  activity: [],
 
   load: async () => {
     set({ status: "loading", error: undefined });
@@ -69,6 +102,7 @@ export const useDataStore = create<DataState>()((set, get) => ({
       users: [],
       projects: [],
       tasks: [],
+      activity: [],
     });
   },
 
@@ -77,6 +111,7 @@ export const useDataStore = create<DataState>()((set, get) => ({
     const newProject: Project = {
       ...input,
       id,
+      ownerId: me(),
       status: "active",
       memberIds: [me()],
     };
@@ -103,58 +138,101 @@ export const useDataStore = create<DataState>()((set, get) => ({
 
   deleteProject: (id) => {
     const { projects, tasks } = get();
+    const project = projects.find((p) => p.id === id);
+    if (!project) return;
+    if (project.ownerId !== me()) {
+      fail(new Error("Only the project owner can delete a project."));
+      return;
+    }
     set({
       projects: projects.filter((p) => p.id !== id),
       tasks: tasks.filter((t) => t.projectId !== id),
     });
-    api.removeProject(id).catch((e) => {
-      set({ projects: projects, tasks: tasks });
-      fail(e);
-    });
+
+    api
+      .removeFiles(filePaths(tasks.filter((t) => t.projectId === id)))
+      .catch(() => undefined)
+      .then(() => api.removeProject(id))
+      .catch((e) => {
+        set({ projects, tasks });
+        fail(e);
+      });
   },
 
   addTask: (input) => {
     const id = crypto.randomUUID();
     const newTask: Task = {
-      ...input,
-      id,
+      description: "",
       status: "todo",
       priority: "medium",
-      description: "",
       category: "General",
       assigneeIds: [me()],
       attachments: [],
       comments: [],
+      ...input,
+      id,
       createdAt: new Date().toISOString(),
     };
 
     const prevTasks = get().tasks;
     set({ tasks: [...prevTasks, newTask] });
-    api.insertTask(newTask).catch((e) => {
-      set({ tasks: prevTasks });
-      fail(e);
-    });
+    api
+      .insertTask(newTask)
+      .then(() => log(newTask.projectId, "created", newTask.title))
+      .catch((e) => {
+        set({ tasks: prevTasks });
+        fail(e);
+      });
     return id;
   },
 
   updateTask: (id, patch) => {
     const prevTasks = get().tasks;
+    const before = prevTasks.find((t) => t.id === id);
+
     set({
       tasks: prevTasks.map((t) => (t.id === id ? { ...t, ...patch } : t)),
     });
-    api.patchTask(id, patch).catch((e) => {
-      set({ tasks: prevTasks });
-      fail(e);
-    });
+
+    let action: ActivityAction | null = null;
+    if (before && patch.status && patch.status !== before.status) {
+      action = patch.status === "done" ? "completed" : "updated";
+    } else if (
+      before &&
+      patch.comments &&
+      patch.comments.length > before.comments.length
+    ) {
+      action = "commented";
+    }
+
+    api
+      .patchTask(id, patch)
+      .then(() => {
+        if (before && action) log(before.projectId, action, before.title);
+      })
+      .catch((e) => {
+        set({ tasks: prevTasks });
+        fail(e);
+      });
   },
 
   deleteTask: (id) => {
     const prev = get().tasks;
+    const gone = prev.find((t) => t.id === id);
+
     set({ tasks: prev.filter((t) => t.id !== id) });
-    api.removeTask(id).catch((e) => {
-      set({ tasks: prev });
-      fail(e);
-    });
+
+    api
+      .removeTask(id)
+      .then(() =>
+        gone
+          ? api.removeFiles(filePaths([gone])).catch(() => undefined)
+          : undefined,
+      )
+      .catch((e) => {
+        set({ tasks: prev });
+        fail(e);
+      });
   },
 
   moveTask: (id, status) => {

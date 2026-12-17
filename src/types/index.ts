@@ -16,6 +16,7 @@ export interface Attachment {
   id: string;
   name: string;
   size: number;
+  path?: string;
 }
 
 export interface Comment {
@@ -43,9 +44,20 @@ export interface Task {
 
 export interface Project {
   id: string;
+  ownerId: string;
   name: string;
   description: string;
   status: ProjectStatus;
   memberIds: string[];
   dueDate?: string;
+}
+
+export type ActivityAction = "created" | "completed" | "updated" | "commented";
+export interface Activity {
+  id: string;
+  projectId: string;
+  actorId: string;
+  action: ActivityAction;
+  target: string;
+  createdAt: string;
 }
